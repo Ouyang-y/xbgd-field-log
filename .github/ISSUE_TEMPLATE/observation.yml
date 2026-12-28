@@ -1,0 +1,29 @@
+name: 农田实测投稿
+description: 提交单个地块、单个结算日的 JSON v2，校验后自动创建审核 PR
+title: "[农田实测] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        推荐从[在线填报页](https://ouyang-y.github.io/xbgd-field-log/)点击「提交当前实测」。手动投稿请填写下方表单，标题保留前缀并补充结算日期。
+        GitHub 用户名及正文会公开，请使用匿名代号。不要粘贴全部账号备份。
+  - type: textarea
+    id: record
+    attributes:
+      label: 单条实测记录
+      description: 只粘贴 JSON 对象，保留 format、version、records。只留一个地块及当前产出模式，不加代码围栏。
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明及脱敏截图
+      description: 逐格模式确实没有产出时，请单独写一行「已确认本期零产出。」（不含引号）。未观察的情况请勿填写为零。
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 公开确认
+      options:
+        - label: 我有权公开本条实测记录。
+          required: true

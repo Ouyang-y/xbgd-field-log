@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 打开农田实测记录
+    url: https://ouyang-y.github.io/xbgd-field-log/
+    about: 绘制布局，标注产出，预览后提交当前地块

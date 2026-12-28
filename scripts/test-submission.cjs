@@ -14,3 +14,11 @@ for(const row of records){
  assert.throws(()=>parse({body:long.body+long.body}))
 }
 console.log('submission checks passed')
+const doc={format:'xbgd-field-log',version:2,records:[structuredClone(records[0])]}
+const fence=String.fromCharCode(96).repeat(3)
+const form=()=>({body:['### 单条实测记录',fence+'json',JSON.stringify(doc),fence,'### 公开确认','- [x] 我有权公开本条实测记录。'].join('\r\n')})
+assert.deepEqual(parse(form()),doc)
+assert.throws(()=>parse({body:form().body.replace('[x]','[ ]')}))
+doc.records[0].harvest.placements=[]
+assert.throws(()=>parse(form()))
+assert.deepEqual(parse(prepare(doc,codec,true)),doc)

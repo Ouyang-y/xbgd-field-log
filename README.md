@@ -24,3 +24,7 @@
 每条实测对应一个以「[农田实测]」开头的 Issue。工作流把通过检查的 JSON 写入 observations/issue-编号.json 并创建待审核 PR。合并前核对最新正文、账号与地块、采样依据及重复记录。投稿者修改正文时会重建机器人分支，若最新运行失败，请勿合并旧 PR。已入库的纠错需人工处理。
 
 运行 node scripts/test-format.cjs 与 node scripts/test-submission.cjs 可检查数据往返及投稿解析。Pages 通过 GitHub Actions 发布内嵌资源的单文件，不发布本机存储。
+
+产出层用 Z 普通、X 丰硕、C 奇异，按 + / − 调整普通或奇异画笔数量。红色叹号提示未标注的普通植株，包含两日熟。未标注不代表零。整期确实无产出时请在提交时明确确认，审核时以原 Issue 的声明为准。
+
+[手动投稿](https://github.com/Ouyang-y/xbgd-field-log/issues/new?template=observation.yml) · [问题反馈及建议](https://github.com/Ouyang-y/xbgd-field-log/issues/new?template=feedback.yml)

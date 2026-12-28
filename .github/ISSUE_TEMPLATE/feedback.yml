@@ -1,0 +1,16 @@
+name: 问题反馈或功能建议
+description: 报告绘图、统计、导入导出等问题，或提出改进建议
+title: "[反馈] "
+body:
+  - type: textarea
+    id: detail
+    attributes:
+      label: 使用场景与预期
+      description: 说明操作步骤、实际结果和期望效果。请移除截图中的私人信息。
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 使用环境
+      placeholder: 例如 Windows / Edge / 在线版

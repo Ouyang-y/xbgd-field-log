@@ -45,6 +45,7 @@ button.on{border-color:#87bf98}
 #review::backdrop{background:#132d2166}
 #payload{width:100%;height:27vh;border:1px solid #d4e7d7;background:#f5faf5;padding:10px;overflow-wrap:anywhere;border-radius:8px}
 #scopeText{font-weight:700}#review .row{margin-top:16px;justify-content:flex-end}
+.cell .missing{position:absolute;left:2px;top:2px;color:white;background:#d63238;font:bold .52em/1.25 sans-serif;width:1.25em;border-radius:50%;box-shadow:0 0 0 1px #fff}
 </style>
 <header><h1>🌱 农田实测记录</h1><small class="grow" id="save">种植实测 · 本地存储</small><select style="width:220px" id="list"></select><button id="new">新记录</button><button id="copy">沿用布局</button><button id="import">导入</button><input type=file hidden id="file" accept=".json"><button class="primary" id="export">导出全部 JSON</button><button class="primary" id="submitRecord">提交当前实测 ↗</button></header>
 <dialog id="review">
@@ -64,7 +65,7 @@ button.on{border-color:#87bf98}
 <label><input type="checkbox" id="hint" style="width:auto" checked> 标出 2×2 内同时含奇异和丰硕的区域 <span id="pairs"></span></label>
 <div class="row"><label>行<input id="rows" type=number min=1 max=60></label><label>列<input id="cols" type=number min=1 max=60></label><button id="resize">调整</button><span class="grow"></span><button id="minus">−</button><button id="scale">100%</button><button id="plus">＋</button><button id="fit">适应</button></div><div class="row" id="bar"><span id="brush"></span></div>
 <div id="view"><div id="grid"></div></div><div id="msg"></div><div id="sum"></div></section>
-<section><h2>操作说明</h2><small>左键拖绘 · E 左键擦除 · B 画笔 · S 框选 · Ctrl 点选/追加框选 · Ctrl+C 复制 · Ctrl+V 后单击左上格粘贴 · Delete 清除 · Esc 退出 · 右键也可擦除 · Shift 拖动矩形填充 · 中键拖动画布 · Ctrl + 滚轮缩放 · Ctrl + Z 撤销 · Ctrl + Y 或 Ctrl + Shift + Z 重做 · Alt + 点击吸取植株条件 · Z 普通 / X 奇异 / C 丰硕 · 1–6 切换产出画笔</small></section></div>
+<section><h2>操作说明</h2><small>左键拖绘 · E 左键擦除 · B 画笔 · S 框选 · Ctrl 点选/追加框选 · Ctrl+C 复制 · Ctrl+V 后单击左上格粘贴 · Delete 清除 · Esc 退出 · 右键也可擦除 · Shift 拖动矩形填充 · 中键拖动画布 · Ctrl + 滚轮缩放 · Ctrl + Z 撤销 · Ctrl + Y 或 Ctrl + Shift + Z 重做 · Alt + 点击吸取植株条件 · Z 普通 / X 奇异 / C 丰硕 · 产出层 Z 普通 / X 丰硕 / C 奇异 · − / + 调整画笔数量 · 1–6 切换产出画笔</small></section></div>
 <aside><section id="recordMeta">
 <div class="row"><h2 class="grow">记录信息</h2><button id="remove">删除记录</button></div>
 <div class="row"><label>账号代号<input id="account" placeholder="导出前必填" required></label><label>地块<input id="plot"></label></div>
@@ -74,8 +75,8 @@ button.on{border-color:#87bf98}
 <select id="sampling"><option value="">未填写</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
 <label>采集方式<select id="collection"><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
 </section><section><h2>产出记录</h2><div class="row"><button id="precise">逐格标注</button><button id="rapid">快速记录</button></div>
-<div id="detail"><p>选择画笔即切换到产出层</p><div id="results" class="tools"></div>
-<label>单次收获数量<input type=number id="qty" min=1 value=1></label>
+<div id="detail"><p>红色 ! 表示普通植株尚未标注，可留空。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
+<label>单次收获数量（− / +）<input type=number id="qty" min=1 value=1></label>
 <label>果王所属作物<select id="owner"></select></label>
 <div id="vlabel">炫彩色名 · <b id="autoName"></b><div id="swatches"></div></div><p>果王以左上角定位，可跨任意地面。自动识别优先使用点击格的作物。左侧点作物可指定品种，换品种后默认选中第一色。</p></div>
 <div id="quick" hidden><label>记录作物<select id="quickCrop"></select></label>
@@ -337,7 +338,7 @@ const badge={0:'普',1:'丰',2:'异',6:'瘦'}[r?.kind]
 if(badge)bg=['#e5f5e9','#fff1d5','#f1eafd',null,null,null,'#f1eeea'][r.kind]
 else if(r?.kind===4)bg='#ffe5a3'
 let subject=king(r?.kind)?infer(k,r):c?.name,img=picture(subject),txt=badge?(variable(r.kind)?'×'+r.qty:''):r?(r.kind===7?escapeText(r.variant.slice(0,6))+' · '+escapeText(subject||'未知'):types[r.kind]+(variable(r.kind)?' ×'+r.qty:'')):c?.type===7?escapeText(c.name.slice(0,3)):''
-html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
+html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(layer&&!a&&crop(c)&&c.grade==='普通'?'<span class="missing" title="未标注产出，可留空">!</span>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
 }
 g.innerHTML=html;highlight();summary();save()}
 function escapeText(s){let a=document.createElement('span');a.textContent=s;return a.innerHTML}
@@ -457,7 +458,9 @@ const formatV2=fieldFormat(library,palette,plants,cells)
 let submission
 bind('submitRecord',()=>{
  try{
-  submission=prepareSubmission(formatV2.write([d]),formatV2)
+  const empty=!d.rapid&&!Object.keys(d.result).length
+  if(empty&&Object.values(d.land).some(crop)&&!confirm('尚未标注任何产出。请确认本期确实没有产出，才按零产出提交。'))return
+  submission=prepareSubmission(formatV2.write([d]),formatV2,empty)
   $('scopeText').textContent=[d.account,d.plot,d.end,d.rapid?'快速记录':'逐格标注'].join(' · ')
   $('consent').checked=false
   $('proceed').disabled=true
@@ -514,6 +517,15 @@ $('file').onchange=async()=>{
  finally{$('file').value=''}
 }
 document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase()
+if($('review').open||$('photoDialog').open)return
+if(layer&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
+ if('zxc'.split('').includes(k)){
+  e.preventDefault();$('results').children[{z:1,x:2,c:3}[k]].click();return
+ }
+ if(variable(res)&&['-','_','+','='].includes(k)){
+  e.preventDefault();$('qty').value=Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,(Number($('qty').value)||1)+('+='.includes(k)?1:-1)));return
+ }
+}
 if(!layer&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&['z','x','c'].includes(k)){
  e.preventDefault();$('grades').children['zxc'.indexOf(k)].click();return
 }
