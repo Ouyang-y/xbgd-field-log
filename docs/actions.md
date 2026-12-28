@@ -2,7 +2,7 @@
 
 ## [Publish field log](../.github/workflows/pages.yml)
 
-推送到 main 或手动运行时触发。合并数据 PR 也会触发。依次执行格式、接龙、投稿、图片测试，构建单文件，把产物作为 _site/index.html 上传并部署到 Pages。失败时从 Actions 中查看首个失败步骤。它不会发布个人浏览器的记录。
+推送到 main 或手动运行时触发。合并数据 PR 也会触发。依次执行格式、接龙、投稿、图片测试及作物资源检查，构建单文件，把产物作为 _site/index.html 上传并部署到 Pages。失败时从 Actions 中查看首个失败步骤。它不会发布个人浏览器的记录。
 
 ## [Import observation](../.github/workflows/observations.yml)
 
@@ -13,6 +13,8 @@
 3. 不自动合并，不自动判定数据真实性。重复检查只覆盖已入库 ID、内容和字段顺序相同的接龙与 Issue 号，不识别换 ID 或并行待审的相同观测。
 
 ## 图片
+
+截图只在 GitHub Issue 正文中添加，填报页不接收图片。
 
 仅收集正文中 https://github.com/user-attachments/assets/ 后接 UUID 的公开附件链接。忽略代码围栏、评论、外部图床和未粘贴的本机截图。相同链接只取一次。支持 PNG、JPEG、WebP，检查 MIME 和文件头，不做内容识别。每条最多 6 张，每张 8 MiB，超时 20 秒。工作流令牌仅用于 GitHub 原始附件地址和 Issue API。下载受限时尝试匹配正文渲染后的临时图片链接。跳转到图片服务器时不携带令牌，索引仅保存原始链接。识别到的附件无法下载或不符合限制时停止此次发布。原始字节及元数据会保留。
 
