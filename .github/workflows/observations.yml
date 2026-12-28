@@ -23,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.issue.number }}
-        run: gh issue comment "$NUMBER" --body "未能自动入库，请检查正文是否完整、是否重复投稿。请编辑原 Issue 重试，旧 PR 暂勿合并。"
+        run: gh issue comment "$NUMBER" --body "未能自动入库，请检查正文、重复投稿、接龙待核对项和果王明细。请编辑原 Issue 重试，旧 PR 暂勿合并。"
   publish:
     runs-on: ubuntu-latest
     needs: check
@@ -36,6 +36,14 @@ jobs:
         with:
           persist-credentials: false
       - run: node scripts/import-issue.cjs
+      - name: Archive public Issue images
+        id: images
+        run: node scripts/issue-images.cjs
+      - if: failure() && steps.images.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --body "图片归档失败，请检查正文中 GitHub 附件是否可公开访问。最多 6 张 PNG、JPEG 或 WebP，每张不超过 8 MiB。请编辑原 Issue 重试，旧 PR 暂勿合并。"
       - env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.issue.number }}
@@ -49,6 +57,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "observations/issue-$NUMBER.json"
+          if [ -d "observations/images/issue-$NUMBER" ]; then
+            git add -- "observations/images/issue-$NUMBER"
+          fi
           git commit -m "data: import issue #$NUMBER"
           old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
           git push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"

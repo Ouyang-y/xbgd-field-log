@@ -1,0 +1,31 @@
+{
+  "format": "xbgd-relay",
+  "version": 1,
+  "date": "2026-12-28",
+  "source": "接龙整理",
+  "sampling": "未知",
+  "records": [
+    {
+      "line": 1,
+      "account": "ext-001",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 12
+            },
+            {
+              "layout": "T型",
+              "count": 7
+            }
+          ],
+          "total": 2,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    }
+  ]
+}

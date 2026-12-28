@@ -30,23 +30,23 @@
 
 |作物|目录|01|02|03|04 稀有|
 |---|---|---|---|---|---|
-|小麦|[crops/wheat](crops/wheat/)|湖青|春翠|芝粉|青云|
-|水稻|[crops/rice](crops/rice/)|莲紫|芝粉|春翠|青云|
-|玉米|[crops/corn](crops/corn/)|莲紫|晴蓝|春翠|青云|
-|番茄|[crops/tomato](crops/tomato/)|芝粉|瑰黄|春翠|紫霓|
-|土豆|[crops/potato](crops/potato/)|芝粉|瑰黄|春翠|紫霓|
-|火龙果|[crops/dragon-fruit](crops/dragon-fruit/)|莲紫|晴蓝|春翠|紫霓|
-|百香果|[crops/passion-fruit](crops/passion-fruit/)|芝粉|春翠|晴蓝|翠雨|
-|菠萝|[crops/pineapple](crops/pineapple/)|芝粉|晴蓝|春翠|翠雨|
-|蓝莓|[crops/blueberry](crops/blueberry/)|湖青|瑰黄|莲紫|翠雨|
-|甜瓜|[crops/melon](crops/melon/)|芝粉|湖青|莲紫|蓝霜|
-|辣椒|[crops/chili](crops/chili/)|莲紫|春翠|芝粉|蓝霜|
-|草莓|[crops/strawberry](crops/strawberry/)|瑰黄|晴蓝|莲紫|蓝霜|
-|卷心菜|[crops/cabbage](crops/cabbage/)|芝粉|瑰黄|晴蓝|黄雾|
-|胡萝卜|[crops/carrot](crops/carrot/)|湖青|春翠|莲紫|黄雾|
-|大蒜|[crops/garlic](crops/garlic/)|春翠|湖青|莲紫|黄雾|
-|黄瓜|[crops/cucumber](crops/cucumber/)|晴蓝|芝粉|瑰黄|炽阳|
-|茄子|[crops/eggplant](crops/eggplant/)|瑰黄|湖青|春翠|炽阳|
+|小麦|[crops/wheat](../assets/crops/wheat/)|湖青|春翠|芝粉|青云|
+|水稻|[crops/rice](../assets/crops/rice/)|莲紫|芝粉|春翠|青云|
+|玉米|[crops/corn](../assets/crops/corn/)|莲紫|晴蓝|春翠|青云|
+|番茄|[crops/tomato](../assets/crops/tomato/)|芝粉|瑰黄|春翠|紫霓|
+|土豆|[crops/potato](../assets/crops/potato/)|芝粉|瑰黄|春翠|紫霓|
+|火龙果|[crops/dragon-fruit](../assets/crops/dragon-fruit/)|莲紫|晴蓝|春翠|紫霓|
+|百香果|[crops/passion-fruit](../assets/crops/passion-fruit/)|芝粉|春翠|晴蓝|翠雨|
+|菠萝|[crops/pineapple](../assets/crops/pineapple/)|芝粉|晴蓝|春翠|翠雨|
+|蓝莓|[crops/blueberry](../assets/crops/blueberry/)|湖青|瑰黄|莲紫|翠雨|
+|甜瓜|[crops/melon](../assets/crops/melon/)|芝粉|湖青|莲紫|蓝霜|
+|辣椒|[crops/chili](../assets/crops/chili/)|莲紫|春翠|芝粉|蓝霜|
+|草莓|[crops/strawberry](../assets/crops/strawberry/)|瑰黄|晴蓝|莲紫|蓝霜|
+|卷心菜|[crops/cabbage](../assets/crops/cabbage/)|芝粉|瑰黄|晴蓝|黄雾|
+|胡萝卜|[crops/carrot](../assets/crops/carrot/)|湖青|春翠|莲紫|黄雾|
+|大蒜|[crops/garlic](../assets/crops/garlic/)|春翠|湖青|莲紫|黄雾|
+|黄瓜|[crops/cucumber](../assets/crops/cucumber/)|晴蓝|芝粉|瑰黄|炽阳|
+|茄子|[crops/eggplant](../assets/crops/eggplant/)|瑰黄|湖青|春翠|炽阳|
 
 01–03 是项目内的普通幻彩编号，04 固定稀有。不同作物的同一编号不一定同色。未知品种请先放原图区并注明作物名与幻彩名。
 

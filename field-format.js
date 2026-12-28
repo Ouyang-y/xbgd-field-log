@@ -23,12 +23,10 @@ function fieldFormat(library,palette,plants,cells){
    layout:obj({rows:num(),cols:num(),blocked:list(obj(pos)),flowers:list(obj(pos)),
      plants:list(obj({...pos,crop:choice(...Object.keys(names),'custom'),custom_name:nullable(str),
        grade:values(grades),friend_watered:values(water),maturity_days:nullable(num(1,max)),fertilizer:values(fertilizers)}))}),
-   harvest:obj({mode:choice('mapped','quick'),
-     placements:list(obj({...pos,kind:values(kinds),quantity:num(1,max),king_crop:nullable(cropId),color:nullable(label)})),
-     quick:list(obj({crop:cropId,kings:nullable(num(0,3600)),colorful:nullable(list(label))}),0,17)})
+   harvest:obj({placements:list(obj({...pos,kind:values(kinds),quantity:num(1,max),king_crop:nullable(cropId),color:nullable(label)}))})
  })
  const schema={$schema:'https://json-schema.org/draft/2020-12/schema',...obj({
-   format:choice('xbgd-field-log'),version:choice(2),records:list(plot,1,10000)
+   format:choice('xbgd-field-log'),version:choice(3),records:list(plot,1,10000)
  })}
  function check(ok,msg){if(!ok)throw Error(msg)}
  function validate(s,v,path){
@@ -63,16 +61,9 @@ function fieldFormat(library,palette,plants,cells){
    const placements=entries(d.result).map(({row,col,item:r})=>({
      row,col,kind:kinds[r.kind],quantity:r.qty,king_crop:r.owner?library[r.owner]:null,color:r.variant||null
    }))
-   const quick=[],q=d.quick
-   if(q)for(const [name,crop] of Object.entries(library)){
-     const kings=q.counts?.[name]??null
-     const colors=q.tags.filter((_,i)=>q.owners[i]===name)
-     const colorful=colors.length||q.observed?.[name]?colors:null
-     if(kings!==null||colorful!==null)quick.push({crop,kings,colorful})
-   }
    return {id:d.id,account:d.account,plot:d.plot,settlement_date:d.end||null,
     sampling:sampling[d.sampling],collection:collection[d.collection],note:d.note,layout,
-    harvest:{mode:d.rapid?'quick':'mapped',placements,quick}}
+    harvest:{placements}}
  }
  function decode(record,index){
    const {layout:l,harvest:h}=record,land={},result={},occupied=new Set()
@@ -103,35 +94,20 @@ function fieldFormat(library,palette,plants,cells){
     for(const t of cells(k,r)){inside(t);test(!occupied.has(t),'落点重叠 '+t);occupied.add(t)}
     result[k]=r
    }
-   const q={counts:{},observed:{},owners:[],tags:[],plain:0},seen=new Set()
-   for(const p of h.quick){
-    const name=names[p.crop]
-    test(!seen.has(name),'快速记录作物重复 '+name);seen.add(name)
-    test(p.kings!==null||p.colorful!==null,'快速记录为空')
-    if(p.kings!==null)q.counts[name]=p.kings
-    if(p.colorful!==null){
-     q.observed[name]=true
-     for(const color of p.colorful){
-      test(palette[name].includes(color),'色名与作物不符 '+name)
-      q.tags.push(color);q.owners.push(name)
-     }
-    }
-   }
    return {id:record.id,account:record.account,plot:record.plot,end:record.settlement_date||'',
     sampling:lookup(sampling,record.sampling),collection:lookup(collection,record.collection),note:record.note,
-    rows:l.rows,cols:l.cols,land,result,rapid:h.mode==='quick',quick:q}
+    rows:l.rows,cols:l.cols,land,result}
  }
  function read(doc){
-   check(doc?.version===2,'仅支持农田实测记录 JSON v2')
    validate(schema,doc,'文件')
    check(new Set(doc.records.map(r=>r.id)).size===doc.records.length,'同一文件存在重复记录 ID')
    return doc.records.map(decode)
  }
  function write(records){
-   const doc={format:'xbgd-field-log',version:2,records:records.map(encode)}
+   const doc={format:'xbgd-field-log',version:3,records:records.map(encode)}
    read(doc)
    return doc
  }
- return {schema,read,write}
+ return {schema,read,write,validate}
 }
 if(typeof module!=='undefined')module.exports=fieldFormat

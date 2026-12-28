@@ -15,9 +15,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - name: Check field records, relay submissions and assets
+        run: |
           node scripts/test-format.cjs
+          node scripts/test-relay.cjs
           node scripts/test-submission.cjs
+          node scripts/test-images.cjs
+          python3 scripts/check_assets.py
+      - name: Build standalone field log
+        run: |
           python3 scripts/build_single.py
           mkdir _site
           cp xbgd-field-log.html _site/index.html

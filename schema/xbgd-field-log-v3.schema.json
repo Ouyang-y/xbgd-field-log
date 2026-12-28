@@ -9,7 +9,7 @@
     },
     "version": {
       "enum": [
-        2
+        3
       ]
     },
     "records": {
@@ -74,68 +74,55 @@
               "blocked": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "row": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    },
-                    "col": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    }
-                  },
-                  "required": [
-                    "row",
-                    "col"
-                  ],
-                  "additionalProperties": false
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3600
                 },
                 "minItems": 0,
                 "maxItems": 3600
               },
               "flowers": {
                 "type": "array",
+                "minItems": 0,
+                "maxItems": 3600,
                 "items": {
                   "type": "object",
                   "properties": {
-                    "row": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
+                    "color": {
+                      "enum": [
+                        "未知",
+                        "绿",
+                        "红",
+                        "紫",
+                        "蓝",
+                        "黄"
+                      ]
                     },
-                    "col": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3600
+                      },
+                      "minItems": 1,
+                      "maxItems": 3600
                     }
                   },
+                  "additionalProperties": false,
                   "required": [
-                    "row",
-                    "col"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 0,
-                "maxItems": 3600
+                    "color",
+                    "at"
+                  ]
+                }
               },
               "plants": {
                 "type": "array",
+                "minItems": 0,
+                "maxItems": 3600,
                 "items": {
                   "type": "object",
                   "properties": {
-                    "row": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    },
-                    "col": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    },
                     "crop": {
                       "enum": [
                         "wheat",
@@ -202,22 +189,29 @@
                         "yield",
                         "growth"
                       ]
+                    },
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3600
+                      },
+                      "minItems": 1,
+                      "maxItems": 3600
                     }
                   },
+                  "additionalProperties": false,
                   "required": [
-                    "row",
-                    "col",
                     "crop",
                     "custom_name",
                     "grade",
                     "friend_watered",
                     "maturity_days",
-                    "fertilizer"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 0,
-                "maxItems": 3600
+                    "fertilizer",
+                    "at"
+                  ]
+                }
               }
             },
             "required": [
@@ -232,27 +226,13 @@
           "harvest": {
             "type": "object",
             "properties": {
-              "mode": {
-                "enum": [
-                  "mapped",
-                  "quick"
-                ]
-              },
               "placements": {
                 "type": "array",
+                "minItems": 0,
+                "maxItems": 3600,
                 "items": {
                   "type": "object",
                   "properties": {
-                    "row": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    },
-                    "col": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 60
-                    },
                     "kind": {
                       "enum": [
                         "normal",
@@ -318,103 +298,31 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3600
+                      },
+                      "minItems": 1,
+                      "maxItems": 3600
                     }
                   },
+                  "additionalProperties": false,
                   "required": [
-                    "row",
-                    "col",
                     "kind",
                     "quantity",
                     "king_crop",
-                    "color"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 0,
-                "maxItems": 3600
-              },
-              "quick": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "crop": {
-                      "enum": [
-                        "wheat",
-                        "rice",
-                        "corn",
-                        "tomato",
-                        "potato",
-                        "dragon-fruit",
-                        "passion-fruit",
-                        "pineapple",
-                        "blueberry",
-                        "melon",
-                        "chili",
-                        "strawberry",
-                        "cabbage",
-                        "carrot",
-                        "garlic",
-                        "cucumber",
-                        "eggplant"
-                      ]
-                    },
-                    "kings": {
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 3600
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "colorful": {
-                      "anyOf": [
-                        {
-                          "type": "array",
-                          "items": {
-                            "enum": [
-                              "湖青",
-                              "春翠",
-                              "芝粉",
-                              "青云",
-                              "莲紫",
-                              "晴蓝",
-                              "瑰黄",
-                              "紫霓",
-                              "翠雨",
-                              "蓝霜",
-                              "黄雾",
-                              "炽阳"
-                            ]
-                          },
-                          "minItems": 0,
-                          "maxItems": 3600
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "crop",
-                    "kings",
-                    "colorful"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 0,
-                "maxItems": 17
+                    "color",
+                    "at"
+                  ]
+                }
               }
             },
             "required": [
-              "mode",
-              "placements",
-              "quick"
+              "placements"
             ],
             "additionalProperties": false
           }

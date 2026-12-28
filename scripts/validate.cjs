@@ -8,10 +8,11 @@ const cells=(key,r)=>{
  const [y,x]=key.split(',').map(Number)
  return [4,7].includes(r.kind)?[key,y+','+(x+1),(y+1)+','+x,(y+1)+','+(x+1)]:[key]
 }
-const codec=require('../field-format.js')(library,palette,plants,cells)
+const codec=require('../compact.js')(require('../field-format.js')(library,palette,plants,cells))
 module.exports=codec
 if(require.main===module){
  if(!process.argv[2])throw Error('node scripts/validate.cjs <file.json>')
- const records=codec.read(JSON.parse(fs.readFileSync(process.argv[2],'utf8')))
+ const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'))
+ const records=input.format==='xbgd-relay'?require('../relay.js').validate(input).records:codec.read(input)
  console.log('有效记录',records.length)
 }

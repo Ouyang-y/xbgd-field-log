@@ -19,9 +19,7 @@
 .cell.king.mark img{opacity:1;top:1%;width:75%;height:75%;filter:drop-shadow(0 3px 3px #0005)}
 .cell.king i{position:absolute;bottom:0;background:#10251fdd;width:100%;font-size:.34em;line-height:1.55}
 .cell.king b{left:3px;right:auto;top:0;font-size:.48em}
-#colorList{max-height:45vh;overflow:auto}
-#quick .counts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#quickCrop{margin-top:5px}#photos img{width:100%;max-height:120px;object-fit:contain;cursor:zoom-in}
+#photos img{width:100%;max-height:120px;object-fit:contain;cursor:zoom-in}
 #photos div{margin-top:10px}#photoDialog{max-width:92vw;background:#ffffff;border:1px solid #638b70;border-radius:12px}
 #photoDialog img{display:block;max-width:85vw;max-height:78vh}
 .cell.mark .badge{inset:auto auto 0 0;font-size:.52em;background:#4c3166;padding:1px 3px;border-radius:5px}
@@ -47,18 +45,38 @@ button.on{border-color:#87bf98}
 #scopeText{font-weight:700}#review .row{margin-top:16px;justify-content:flex-end}
 .cell .missing{position:absolute;left:2px;top:2px;color:white;background:#d63238;font:bold .52em/1.25 sans-serif;width:1.25em;border-radius:50%;box-shadow:0 0 0 1px #fff}
 </style>
+<style>
+body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section{display:none!important}
+#relay{max-width:1120px;margin:auto}#relay label{min-width:115px}
+#rRaw{width:100%;height:115px;resize:vertical;border:1px solid #cadfd1;border-radius:10px;padding:12px;font:inherit}
+#rCards .attention{border-color:#eabd69}.warning{color:#86570d;background:#fff6df;padding:9px;border-radius:8px}
+.rBatch{background:#f3f8f4;padding:14px;border-radius:12px;margin:12px 0}.original{overflow-wrap:anywhere;color:#597360;margin:6px 0}
+#rTools{position:sticky;top:0;z-index:3;box-shadow:0 4px 15px #1848250b}
+#rSummary{width:100%}#relay .balance{min-width:110px}#flowerBox label{padding:4px;border-radius:7px;min-width:55px}
+#flowerBox input,#rOnly{width:auto}#rDownload{background:#246744;color:white}
+@media(max-width:700px){#rTools{position:static}}
+</style>
+<nav><button id="mTab" class="on">详细绘图</button><button id="rTab">快速记录</button></nav>
+<div id="relay">
+<section><div class="row"><h1 class="grow">🌱 果王快速记录</h1><button id="rClear">清空</button><button id="rLoad">导入接龙 JSON</button><input type="file" hidden id="rFile" accept=".json"></div>
+<div id="rInfo" class="row"></div>
+<textarea id="rRaw" placeholder="粘贴接龙原文，每条一行。例如&#10;1.18组2+1 0果王&#10;2.薄荷 12组2+1 1果王 7组T 1果王"></textarea>
+<div class="row"><button class="primary" id="rParse">识别并预览</button><small>请核对结算日期、昵称和识别结果。原文仅供本地校对，导出不含原文。</small></div>
+<details><summary>填写与布局说明</summary>同一个总数对应多种布局时添加条件，分别计数时添加独立统计。果王总数包含明细，剩余数量视为类型未知。空白不等于零。<br>每组含一丰硕、一奇异。2+1 另有一株当日结果苗和一格不可种地，2+2 有两株当日结果苗。间熟与 T 型各有一株当日、一株次日，轮作归 T 型。异种 2+1 的当日苗不同种，独立实验记录。</details></section>
+<nav id="rTools"><b id="rSummary"></b><button id="rAdd">＋ 记录者</button><button id="rUndo">撤销</button><button id="rRedo">重做</button><label><input type="checkbox" id="rOnly"> 仅待核对</label><button id="rDownload">下载 JSON</button><button id="rSubmit">提交 GitHub ↗</button></nav>
+<div id="rCards"></div></div>
 <header><h1>🌱 农田实测记录</h1><small class="grow" id="save">种植实测 · 本地存储</small><select style="width:220px" id="list"></select><button id="new">新记录</button><button id="copy">沿用布局</button><button id="import">导入</button><input type=file hidden id="file" accept=".json"><button class="primary" id="export">导出全部 JSON</button><button class="primary" id="submitRecord">提交当前实测 ↗</button></header>
 <dialog id="review">
 <h2>提交到 GitHub · 仅当前地块</h2>
 <p id="scopeText"></p>
-<p>GitHub 用户名和下方内容会公开。请检查账号代号和备注，移除隐私信息。其他记录、未启用的产出模式与本地截图不会发送。</p>
+<p>GitHub 用户名和下方内容会公开。请检查账号代号和备注，移除隐私信息。其他记录、接龙原文与本地截图不会发送。</p>
 <textarea id="payload" readonly aria-label="投稿正文"></textarea>
 <p id="how"></p>
 <label><input type="checkbox" id="consent" style="width:auto"> 我有权公开此记录，已核对数据和隐私</label>
 <div class="row"><button id="back">取消</button><button id="copyBody">复制正文</button><button id="proceed" class="primary" disabled>在 GitHub 确认提交 ↗</button></div>
 </dialog>
 
-<main><aside><section><h2>地面与植株</h2><div class="tools" id="plants"></div><label>自定义名称<input id="custom" maxlength="16" placeholder="输入后选择自定义"></label><hr><h2>单株条件</h2><div>种植时品相<select hidden id="grade"><option>普通</option><option>奇异</option><option>丰硕</option></select><div id="grades" class="row"></div></div><label>好友浇水<select id="water"><option>否</option><option>是</option><option>未知</option></select></label><label>几日熟<input id="days" type="number" min="1" placeholder="未知"></label><fieldset id="fertBox"><legend>施肥</legend><input type="hidden" id="fert" value="未知"><div id="fertChoices"></div>
+<main><aside><section><h2>地面与植株</h2><div class="tools" id="plants"></div><fieldset hidden id="flowerBox"><legend>花朵颜色</legend><div class="row" id="flowerChoices"></div></fieldset><label>自定义名称<input id="custom" maxlength="16" placeholder="输入后选择自定义"></label><hr><h2>单株条件</h2><div>种植时品相<select hidden id="grade"><option>普通</option><option>奇异</option><option>丰硕</option></select><div id="grades" class="row"></div></div><label>好友浇水<select id="water"><option>否</option><option>是</option><option>未知</option></select></label><label>几日熟<input id="days" type="number" min="1" placeholder="未知"></label><fieldset id="fertBox"><legend>施肥</legend><input type="hidden" id="fert" value="未知"><div id="fertChoices"></div>
 <button id="rememberFert">设为默认</button><small id="pref"></small>
 <div id="fertHint" role="status"></div><button id="fillFert" hidden>只补填未知植株</button></fieldset><button id="apply">仅刷条件</button><p>落笔时写入条件，💧 表示好友已浇水。</p></section></aside>
 <div><section><div class="row"><button id="layout">种植布局</button><button id="out">产出落点</button><span class="grow"></span><span class="row" style="margin-right:18px"><button id="openLand">全设可种地</button><button id="closedLand">全设不可种地</button></span><button id="undo">撤销</button><button id="redo">重做</button><button id="clear">清空本层</button></div><div class="row" style="margin:10px 0"><button id="pen">画笔 B</button><button id="rub">擦除 E</button><button id="pick">框选 S</button><button id="dup">复制</button><button id="paste">粘贴</button><button id="drop">清除选中</button><button id="cancel">取消</button></div>
@@ -74,25 +92,21 @@ button.on{border-color:#87bf98}
 <label><b>是否在看到结果前就决定记录，无论结果如何都上报？</b>（选填）
 <select id="sampling"><option value="">未填写</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
 <label>采集方式<select id="collection"><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
-</section><section><h2>产出记录</h2><div class="row"><button id="precise">逐格标注</button><button id="rapid">快速记录</button></div>
+</section><section><h2>产出记录</h2>
 <div id="detail"><p>红色 ! 表示普通植株尚未标注，可留空。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
 <label>单次收获数量（− / +）<input type=number id="qty" min=1 value=1></label>
 <label>果王所属作物<select id="owner"></select></label>
 <div id="vlabel">炫彩色名 · <b id="autoName"></b><div id="swatches"></div></div><p>果王以左上角定位，可跨任意地面。自动识别优先使用点击格的作物。左侧点作物可指定品种，换品种后默认选中第一色。</p></div>
-<div id="quick" hidden><label>记录作物<select id="quickCrop"></select></label>
-<div class="counts"><label>果王数量<input id="normalKings" type="number" placeholder="未填" min=0></label>
-<label>炫彩果王数量<input id="rareKings" type="number" placeholder="未填" min=0></label></div>
-<div id="colorList"></div><div id="perCrop"></div><small>切换作物保留已填数量，仅当前记录模式参与统计。</small></div>
 <div id="figures"></div></section>
 <section><h2>实测图片</h2><button id="addPhoto">＋ 上传图片</button><input hidden id="photo" type="file" multiple accept="image/png,image/jpeg,image/webp">
-<p>每期单独保存，仅本机可见，不含在 JSON 中。</p><div id="photos"></div>
+<p>本地保存。投稿时请将脱敏图片粘贴或拖入 GitHub 正文，原图将随 PR 公开归档。</p><div id="photos"></div>
 <dialog id="photoDialog"><button onclick="this.parentElement.close()">关闭预览</button><img id="fullPhoto"></dialog></section>
 <section><h2>格子详情</h2><div id="info">指向格子查看种植与收获</div></section></aside></main>
-<section><div class="row"><h2 class="grow">实测汇总</h2><select style="width:auto" id="scope"><option>当前记录</option><option>同账号同地块</option><option>同账号</option><option>全部记录</option></select><select style="width:auto" id="by"><option>作物</option><option>好友浇水</option><option>肥料</option><option>成熟天数</option><option>周围八格作物数</option><option>种植时品相</option></select></div><div id="tags"></div><div id="stats"></div><small>数量按实际收获份数合计，果王每个只计一次。快速记录、归属不明或条件混合的结果单列。未标注不视为零产出。</small></section>
-<script src="submission.js"></script>
+<section><div class="row"><h2 class="grow">实测汇总</h2><select style="width:auto" id="scope"><option>当前记录</option><option>同账号同地块</option><option>同账号</option><option>全部记录</option></select><select style="width:auto" id="by"><option>作物</option><option>好友浇水</option><option>肥料</option><option>成熟天数</option><option>周围八格作物数</option><option>种植时品相</option></select></div><div id="tags"></div><div id="stats"></div><small>数量按实际收获份数合计，果王每个只计一次。归属不明或条件混合的结果单列。未标注不视为零产出。</small></section>
+<script src="relay.js"></script><script src="compact.js"></script><script src="submission.js"></script>
 <script src="field-format.js"></script>
 <script>
-const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f,key='valley-fields-v2',clone=structuredClone,plants=['可种地','不可种','花','番茄','胡萝卜','玉米','土豆','自定义'],icons=['·','▧','🌸','🍅','🥕','🌽','🥔','🌿'],types=['普通','丰硕','奇异','变异','果王','零产出'],colors=['#47745a','#94692c','#74599b','#9e506f','#926429','#485050'],meta=['account','plot','end','note','sampling','collection'],today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f,key='xbgd-fields-v3',clone=structuredClone,plants=['可种地','不可种','花','番茄','胡萝卜','玉米','土豆','自定义'],icons=['·','▧','🌸','🍅','🥕','🌽','🥔','🌿'],types=['普通','丰硕','奇异','变异','果王','零产出'],colors=['#47745a','#94692c','#74599b','#9e506f','#926429','#485050'],meta=['account','plot','end','note','sampling','collection'],today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
 const library={"小麦": "wheat", "水稻": "rice", "玉米": "corn", "番茄": "tomato", "土豆": "potato", "火龙果": "dragon-fruit", "百香果": "passion-fruit", "菠萝": "pineapple", "蓝莓": "blueberry", "甜瓜": "melon", "辣椒": "chili", "草莓": "strawberry", "卷心菜": "cabbage", "胡萝卜": "carrot", "大蒜": "garlic", "黄瓜": "cucumber", "茄子": "eggplant"}
 for(let n in library)if(!plants.includes(n))plants.push(n)
 types.push('瘦小','炫彩果王');colors.push('#80624e','#965591')
@@ -117,6 +131,13 @@ function radios(box,n,group,value,change){
  l.append(r,v);return l
  }))
 }
+const flowerTones={未知:'#fceff2',绿:'#b7e6b2',红:'#ffaeac',紫:'#d6bcfc',蓝:'#b2dafa',黄:'#ffeb93'}
+let flower='未知'
+for(const [name,bg] of Object.entries(flowerTones)){
+ const label=document.createElement('label'),el=document.createElement('input')
+ label.style.background=bg;el.type='radio';el.name='flower';el.checked=name===flower
+ el.onchange=()=>{flower=name;render()};label.append(el,name);$('flowerChoices').append(label)
+}
 let activeCrop='番茄'
 function refreshColors(n){
  activeCrop=Object.hasOwn(library,n)?n:'番茄'
@@ -129,56 +150,14 @@ function automatic(){
 ownerOptions($('owner'),'番茄')
 $('owner').prepend(new Option('自动识别',''))
 $('owner').onchange=()=>refreshColors($('owner').value||suggest())
-ownerOptions($('quickCrop'),'番茄')
-$('quickCrop').onchange=redrawQuick
 function infer(k,r){
  if(r.owner)return r.owner
  let set=new Set(cells(k,r).map(t=>d.land[t]).filter(crop).map(c=>c.name))
  return set.size===1?[...set][0]:''
 }
-function mode(q){resetTools();
- if(q&&!d.rapid)ownerOptions($('quickCrop'),suggest());if(!!d.rapid!==q){historyPush();d.rapid=q}
- layer=q?0:1;render()
-}
-bind('precise',()=>mode(false));bind('rapid',()=>mode(true))
-function quickTotal(q){return (q?.plain||0)+Object.values(q?.counts||{}).reduce((s,n)=>s+n,0)}
-function redrawQuick(){
- const q=d.quick||{tags:[]},name=$('quickCrop').value
- const tags=q.tags.map((v,i)=>({v,i})).filter(t=>q.owners?.[t.i]===name)
- $('normalKings').value=q.counts?.[name]??''
- $('rareKings').value=q.observed?.[name]?tags.length:''
- $('colorList').replaceChildren(...tags.map(({v,i},j)=>{
- const el=document.createElement('div'),box=document.createElement('div')
- el.append(name+' · 第 '+(j+1)+' 株',box)
- radios(box,name,'quick'+i,v,value=>{historyPush();q.tags[i]=value;summary();save()})
- return el}))
- let lines=[]
- for(let n in library){
- let a=q.counts?.[n]??'—',b=q.tags.filter((_,i)=>q.owners?.[i]===n).length
- if(a!=='—'||q.observed?.[n])lines.push(n+'　果王 '+a+' · 炫彩 '+(q.observed?.[n]?b:'—'))
- }
- if(q.plain)lines.push('旧记录未归属果王 '+q.plain)
- $('perCrop').innerText=lines.join('\n')
-}
-for(let id of ['normalKings','rareKings'])$(id).onchange=()=>{
- const v=+$(id).value,n=$('quickCrop').value
- if(!Number.isInteger(v)||v<0||v>d.rows*d.cols){redrawQuick();return alert('请输入不超过地块格数的非负整数')}
- historyPush()
- let q=d.quick??={plain:0,tags:[]}
- q.counts??={};q.owners??=[]
- if(id==='normalKings'){
-  if($(id).value==='')delete q.counts[n];else q.counts[n]=v
- }
- else{
- q.observed??={};q.observed[n]=$(id).value!=='';let indices=q.tags.map((_,i)=>i).filter(i=>q.owners[i]===n)
- for(let i of indices.slice(v).reverse()){q.owners.splice(i,1);q.tags.splice(i,1)}
- for(let i=indices.length;i<v;i++){q.owners[q.tags.length]=n;q.tags.push(palette[n][0])}
- }
- render()
-}
 for(let [id,blocked] of [['openLand',false],['closedLand',true]])bind(id,()=>{
- if((Object.keys(d.land).length||Object.keys(d.result).length||d.quick)&&!confirm('重置地面会清除当前布局、落点和快速记录，可撤销。'))return
- resetTools();historyPush();d.land={};d.result={};delete d.quick;layer=0
+ if((Object.keys(d.land).length||Object.keys(d.result).length)&&!confirm('重置地面会清除当前布局、落点，可撤销。'))return
+ resetTools();historyPush();d.land={};d.result={};layer=0
  if(blocked)for(let y=1;y<=d.rows;y++)for(let x=1;x<=d.cols;x++)d.land[y+','+x]={type:1,name:'不可种'}
  render()
 })
@@ -259,7 +238,7 @@ function updateHistory(){
  $('redo').disabled=!future.length
 }
 function historyPush(){past.push(clone(d));if(past.length>40)past.shift();future.length=0;updateHistory()}
-function select(i){resetTools();idx=i;d=db[i];layer=0;automatic();ownerOptions($('quickCrop'),suggest());past.length=0;future.length=0;setFert(defaultFert);sync()}
+function select(i){resetTools();idx=i;d=db[i];layer=0;automatic();past.length=0;future.length=0;setFert(defaultFert);sync()}
 function sync(){showPhotos();for(let k of [...meta,'rows','cols'])$(k).value=d[k];render()}
 function buttons(id,items,fn){items.forEach((v,i)=>{let e=document.createElement('button');e.textContent=v;e.onclick=()=>fn(i);$(id).append(e)})}
 const maturity={"小麦": 1, "水稻": 1, "玉米": 2, "番茄": 2, "土豆": 2, "火龙果": 2, "百香果": 2, "菠萝": 2, "蓝莓": 2, "甜瓜": 2, "辣椒": 1, "草莓": 2, "卷心菜": 2, "胡萝卜": 2, "大蒜": 1, "黄瓜": 2, "茄子": 2}
@@ -274,7 +253,7 @@ buttons('plants',plants,i=>{resetTools();if(layer&&king(res)&&Object.hasOwn(libr
 layer=0;tool=i;setDays();if(Object.hasOwn(library,plants[i])){$('owner').value=plants[i];refreshColors(plants[i])}render()
 if(i===7)$('custom').focus()})
 Array.from($('plants').children).forEach((b,i)=>b.innerHTML=(picture(plants[i])||icons[i]+' ')+plants[i])
-buttons('results',order.map((v,i)=>(i+1)+' '+types[v]),i=>{resetTools();res=order[i];if(king(res))automatic();mode(false)})
+buttons('results',order.map((v,i)=>(i+1)+' '+types[v]),i=>{resetTools();res=order[i];if(king(res))automatic();layer=1;render()})
 Array.from($('results').children).forEach((b,i)=>b.style.setProperty('--dot',colors[order[i]]))
 function cells(k,r){let [y,x]=k.split(',').map(Number);return king(r?.kind)?[k,y+','+(x+1),(y+1)+','+x,(y+1)+','+(x+1)]:[k]}
 function crop(c){return c?.type>=3}
@@ -316,24 +295,23 @@ function render(){
 fertStatus()
 
 Array.from($('grades').children).forEach((b,i)=>b.classList.toggle('on',i===$('grade').selectedIndex))
+$('flowerBox').hidden=layer!==0||tool!==2
 $('custom').parentElement.hidden=layer!==0||tool!==7
 
 cover=coverMap(d)
 $('list').replaceChildren(...db.map((a,i)=>new Option((i+1)+' · '+a.account+' / '+a.plot+' / '+(a.end||'未填结算日')+' '+a.note,i,false,i===idx)))
 for(let [id,on] of [['layout',!layer],['out',layer],['apply',!layer&&tool===-1]])$(id).classList.toggle('on',!!on)
 for(let id of ['plants','results'])Array.from($(id).children).forEach((e,i)=>e.classList.toggle('on',id==='plants'?!layer&&tool===i:layer&&res===order[i]))
-$('detail').hidden=!!d.rapid;$('quick').hidden=!d.rapid
-$('rapid').classList.toggle('on',!!d.rapid);$('precise').classList.toggle('on',!d.rapid)
 $('qty').disabled=!variable(res);if(!variable(res))$('qty').value=1
 $('vlabel').hidden=res!==7;$('owner').parentElement.hidden=!king(res)
 $('brush').textContent=layer?'标记 · '+types[res]:'绘制 · '+(plants[tool]||'单株条件')+((tool>=3||tool===-1)?' · '+$('grade').value:'')
-if(d.rapid&& !$('colorList').contains(document.activeElement))redrawQuick()
+
 
 updateHistory();$('scale').textContent=Math.round(size/48*100)+'%'
 let g=$('grid');g.style.width=d.cols*size+'px';g.style.height=d.rows*size+'px';let html=''
 for(let y=1;y<=d.rows;y++)for(let x=1;x<=d.cols;x++){
 let k=y+','+x,c=d.land[k],a=cover[k],r=layer&&d.result[a];if(r&&a!==k)continue
-let s=size*(king(r?.kind)?2:1),bg=r?.kind===7&&Object.hasOwn(tones,r.variant)?tones[r.variant]:r?colors[r.kind]:!c?'#f9fdfa':c.type===1?'#c2cdc5':c.type===2?'#fceff2':'#fff8e9'
+let s=size*(king(r?.kind)?2:1),bg=r?.kind===7&&Object.hasOwn(tones,r.variant)?tones[r.variant]:r?colors[r.kind]:!c?'#f9fdfa':c.type===1?'#c2cdc5':c.type===2?flowerTones[c.flower||'未知']:'#fff8e9'
 const badge={0:'普',1:'丰',2:'异',6:'瘦'}[r?.kind]
 if(badge)bg=['#e5f5e9','#fff1d5','#f1eafd',null,null,null,'#f1eeea'][r.kind]
 else if(r?.kind===4)bg='#ffe5a3'
@@ -346,7 +324,7 @@ function summary(){
 let cs=Object.values(d.land).filter(crop),counts=new Map()
 for(let c of cs)counts.set(c.name,(counts.get(c.name)||0)+1)
 
-$('sum').textContent='种植 '+cs.length+' 株 · 奇异 '+cs.filter(c=>c.grade==='奇异').length+' · 丰硕 '+cs.filter(c=>c.grade==='丰硕').length+' · 花 '+Object.values(d.land).filter(c=>c.type===2).length+' 株　'+[...counts].map(([n,v])=>n+' × '+v).join('　')
+$('sum').textContent='种植 '+cs.length+' 株 · 奇异 '+cs.filter(c=>c.grade==='奇异').length+' · 丰硕 '+cs.filter(c=>c.grade==='丰硕').length+' · 花 '+Object.values(d.land).filter(c=>c.type===2).length+' 株 '+Object.keys(flowerTones).map(v=>v+Object.values(d.land).filter(c=>c.type===2&&(c.flower||'未知')===v).length).join(' ')+'　'+[...counts].map(([n,v])=>n+' × '+v).join('　')
 let rows=new Map(),scope=$('scope').selectedIndex,tags=new Map()
 function row(name){if(!rows.has(name))rows.set(name,Array(8).fill(0));return rows.get(name)}
 function record(name,kind,qty,variant){
@@ -359,9 +337,7 @@ for(let a of db.filter(b=>scope===3||scope===2&&b.account===d.account||scope===1
  for(let i=y-1;i<=y+1;i++)for(let j=x-1;j<=x+1;j++)if(crop(a.land[i+','+j]))n++
  return [c.name,c.water,c.fert||'未知',c.days||'未知',n-1,c.grade||'普通'][$('by').selectedIndex]}
  for(let [k,c] of Object.entries(a.land))if(crop(c))row(group(k))[0]++
- if(a.rapid){
- let q=a.quick||{plain:0,tags:[]};if(q.plain)record('旧记录未归属',4,q.plain);for(let [n,count] of Object.entries(q.counts||{}))if(count)record(!$('by').selectedIndex?n:'快速记录',4,count);q.tags.forEach((t,i)=>record(!$('by').selectedIndex&&q.owners?.[i]||'快速记录',7,1,t))
- }else for(let [k,r] of Object.entries(a.result)){
+for(let [k,r] of Object.entries(a.result)){
  let set=new Set(cells(k,r).filter(t=>crop(a.land[t])&&(!r.owner||r.owner===a.land[t].name)).map(group))
  let name=r.owner&&!$('by').selectedIndex?r.owner:set.size===1?[...set][0]:set.size?'混合':'未归属'
  record(name,r.kind,r.qty,r.variant)}
@@ -369,7 +345,7 @@ for(let a of db.filter(b=>scope===3||scope===2&&b.account===d.account||scope===1
 let total=Array(8).fill(0);for(let v of rows.values())v.forEach((x,i)=>total[i]+=x)
 $('stats').innerHTML='<table><tr>'+[$('by').value,'种植','收获量',...order.map(i=>types[i])].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+[...rows,['合计',total]].map(([k,v])=>'<tr><td>'+escapeText(String(k))+'</td>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
 $('tags').textContent='炫彩色名　'+([...tags].map(([n,v])=>n+' × '+v).join('　')||'—')
-let rr=Object.values(d.result),n=d.rapid?quickTotal(d.quick):rr.filter(r=>r.kind===4).length,h=d.rapid?d.quick?.tags.length||0:rr.filter(r=>r.kind===7).length
+let rr=Object.values(d.result),n=rr.filter(r=>r.kind===4).length,h=rr.filter(r=>r.kind===7).length
 $('figures').innerHTML='本期果王合计　<strong>'+(n+h)+'</strong><br>果王 '+n+'　炫彩果王 '+h+'<br>炫彩占比　<b>'+(n+h?(100*h/(n+h)).toFixed(1)+'%':'—')+'</b>'
 }
 
@@ -417,13 +393,14 @@ if(props.days&&(!Number.isInteger(+props.days)||+props.days<1))return warn('成�
 if(tool===-1){if(crop(c))Object.assign(c,props);return}
 let name=tool===7?$('custom').value.trim():plants[tool]
 if(!name)return warn('请填写自定义作物名')
-d.land[k]={type:tool,name,...(tool>=3?props:{})}
+d.land[k]={type:tool,name,...(tool>=3?props:tool===2?{flower}:{})}
 }}
-function info(e){let [y,x]=point(e),k=y+','+x,c=d.land[k],r=d.rapid?null:d.result[cover[k]]
-$('info').textContent='第 '+y+' 行 · 第 '+x+' 列　'+(c?.name||'可种地')+(crop(c)?'\n品相 / 好友浇水 '+(c.grade||'普通')+' · '+c.water+' · '+(c.days?c.days+' 日熟':'日数未知')+'\n肥料 '+(c.fert||'未知'):'')+'\n'+(r?(king(r.kind)?infer(cover[k],r)+' ':'')+types[r.kind]+' × '+r.qty+' '+r.variant+'　落点 '+cover[k]:'未标注')}
+function info(e){let [y,x]=point(e),k=y+','+x,c=d.land[k],r=d.result[cover[k]]
+$('info').textContent='第 '+y+' 行 · 第 '+x+' 列　'+(c?.name||'可种地')+(c?.type===2?' · '+(c.flower||'未知'):'')+(crop(c)?'\n品相 / 好友浇水 '+(c.grade||'普通')+' · '+c.water+' · '+(c.days?c.days+' 日熟':'日数未知')+'\n肥料 '+(c.fert||'未知'):'')+'\n'+(r?(king(r.kind)?infer(cover[k],r)+' ':'')+types[r.kind]+' × '+r.qty+' '+r.variant+'　落点 '+cover[k]:'未标注')}
 let g=$('grid'),view=$('view')
 g.ondragstart=()=>false;g.oncontextmenu=e=>e.preventDefault()
 g.onpointerdown=e=>{if(drag)return;document.activeElement.blur();e.preventDefault();let [y,x]=point(e),c=d.land[y+','+x]
+if(e.altKey&&c?.type===2){resetTools();tool=2;layer=0;flower=c.flower||'未知';$('flowerChoices').querySelectorAll('input')[Object.keys(flowerTones).indexOf(flower)].checked=true;render();return}
 if(e.altKey&&crop(c)){resetTools();$('grade').value=c.grade||'普通';tool=c.type;layer=0;for(let k of ['water','days','fert'])$(k).value=c[k];setFert(c.fert);$('custom').value=c.name;render();return}
 g.setPointerCapture(e.pointerId);$('msg').textContent=''
 if(e.button===0){
@@ -449,23 +426,24 @@ bind('resize',()=>{let y=+$('rows').value,x=+$('cols').value;if(![y,x].every(n=>
 if([...Object.keys(d.land),...Object.keys(cover)].some(k=>{let [a,b]=k.split(',');return a>y||b>x}))return alert('请先擦除范围外的内容');resetTools();historyPush();d.rows=y;d.cols=x;render()})
 bind('clear',()=>{if(!layer&&Object.keys(d.result).length)return alert('请先清空产出层');if(confirm('清空当前层？')){historyPush();d[layer?'result':'land']={};render()}})
 for(let k of meta)$(k).onchange=()=>{historyPush();d[k]=$(k).value;render()}
-for(let [id,a,b] of [['undo',past,future],['redo',future,past]])bind(id,()=>{if(a.length){resetTools();b.push(d);d=db[idx]=a.pop();if(d.rapid)layer=0;sync()}})
+for(let [id,a,b] of [['undo',past,future],['redo',future,past]])bind(id,()=>{if(a.length){resetTools();b.push(d);d=db[idx]=a.pop();sync()}})
 $('list').onchange=()=>select(+$('list').value)
 bind('new',()=>select(db.push(fresh())-1))
-bind('copy',()=>select(db.push({...clone(d),id:crypto.randomUUID(),result:{},quick:undefined,photos:[],end:today(),sampling:'',collection:'其他或不确定',note:''})-1))
+bind('copy',()=>select(db.push({...clone(d),id:crypto.randomUUID(),result:{},photos:[],end:today(),sampling:'',collection:'其他或不确定',note:''})-1))
 bind('remove',()=>{if(confirm('删除本条记录？此操作无法撤销')){db.splice(idx,1);if(!db.length)db.push(fresh());select(0)}})
-const formatV2=fieldFormat(library,palette,plants,cells)
+const formatV3=compactFormat(fieldFormat(library,palette,plants,cells))
 let submission
-bind('submitRecord',()=>{
+bind('submitRecord',async()=>{
  try{
-  const empty=!d.rapid&&!Object.keys(d.result).length
+  $('review').querySelector('h2').textContent='提交到 GitHub · 仅当前地块'
+  const empty=!Object.keys(d.result).length
   if(empty&&Object.values(d.land).some(crop)&&!confirm('尚未标注任何产出。请确认本期确实没有产出，才按零产出提交。'))return
-  submission=prepareSubmission(formatV2.write([d]),formatV2,empty)
-  $('scopeText').textContent=[d.account,d.plot,d.end,d.rapid?'快速记录':'逐格标注'].join(' · ')
+  submission=await prepareSubmission(formatV3.write([d]),formatV3,empty)
+  $('scopeText').textContent=[d.account,d.plot,d.end,'逐格标注'].join(' · ')
   $('consent').checked=false
   $('proceed').disabled=true
-  $('payload').value=submission.body
-  $('how').textContent=submission.long?'记录较长，请先复制正文，再到 GitHub 正文栏粘贴。':'GitHub 会预填正文。最后点击 Create issue 完成提交。'
+  $('payload').value=submission.preview
+  $('how').textContent=submission.long?'超长记录将自动复制，进入 GitHub 后在正文栏粘贴一次即可。':'GitHub 将预填标题和正文（长记录自动压缩）。如需附图，请粘贴到正文末尾，等待上传完成再点 Create issue。'
   $('review').showModal()
  }catch(e){alert(e.message)}
 })
@@ -473,9 +451,21 @@ $('consent').onchange=()=>$('proceed').disabled=!$('consent').checked
 bind('back',()=>$('review').close())
 bind('copyBody',async()=>{
  try{await navigator.clipboard.writeText(submission.body);$('how').textContent='正文已复制，可粘贴到 GitHub。'}
- catch{$('payload').select();$('how').textContent='请按 Ctrl+C 复制已选中的正文。'}
+ catch{$('payload').value=submission.body;$('payload').select();$('how').textContent='请按 Ctrl+C 复制已选中的正文。'}
 })
-bind('proceed',()=>{if($('consent').checked)window.open(submission.url,'_blank','noopener,noreferrer')})
+bind('proceed',async()=>{
+ if(!$('consent').checked)return
+ if(!submission.long)return window.open(submission.url,'_blank','noopener,noreferrer')
+ const dest=window.open('about:blank','_blank')
+ if(!dest)return alert('请允许打开 GitHub 新标签页')
+ dest.opener=null
+ try{await navigator.clipboard.writeText(submission.body);dest.location.replace(submission.url)}
+ catch{
+  dest.close();$('payload').value=submission.body;$('payload').select()
+  $('how').textContent='浏览器未允许自动复制。按 Ctrl+C 后再次点击提交，到 GitHub 粘贴一次。'
+  submission.long=false
+ }
+})
 bind('export',()=>{
  const missing=db.findIndex(record=>!record.account.trim())
  if(missing!==-1){
@@ -488,9 +478,9 @@ bind('export',()=>{
  const account=d.account.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
  if(!d.end)return alert('请填写当前记录的结算日期')
  try{
-  const doc=formatV2.write(db)
+  const doc=formatV3.write(db)
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}))
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}))
   a.download=d.end.replaceAll('-','_')+'_'+account+'.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }catch(e){alert('导出失败：'+e.message)}
@@ -498,25 +488,25 @@ bind('export',()=>{
 bind('import',()=>$('file').click())
 $('file').onchange=async()=>{
  try{
-  const incoming=formatV2.read(JSON.parse(await $('file').files[0].text()))
+  const incoming=formatV3.read(JSON.parse(await $('file').files[0].text()))
   const existing=new Map(db.map(a=>[a.id,a]))
   const add=[]
   for(const item of incoming){
    const prior=existing.get(item.id)
    if(!prior)add.push(item)
-   else if(JSON.stringify(formatV2.write([prior]))!==JSON.stringify(formatV2.write([item])))
+   else if(JSON.stringify(formatV3.write([prior]))!==JSON.stringify(formatV3.write([item])))
     throw Error('同 ID 记录内容冲突：'+item.account+' / '+item.plot+' / '+item.end+'，本次未导入')
   }
   if(!add.length)return alert('所有记录已存在，未重复导入')
   if(confirm('追加 '+add.length+' 条，跳过 '+(incoming.length-add.length)+' 条重复记录？')){
-    formatV2.write(db.concat(add))
+    formatV3.write(db.concat(add))
     const start=db.length
     db.push(...add);select(start)
   }
  }catch(e){alert('导入失败：'+e.message)}
  finally{$('file').value=''}
 }
-document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase()
+document.onkeydown=e=>{if(document.body.classList.contains('relayMode'))return;if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase()
 if($('review').open||$('photoDialog').open)return
 if(layer&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
  if('zxc'.split('').includes(k)){
@@ -531,7 +521,7 @@ if(!layer&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&['z','x','c
 }
 let id=(e.ctrlKey||e.metaKey)?({c:'dup',v:'paste',z:e.shiftKey?'redo':'undo',y:'redo'})[k]:({b:'pen',s:'pick',e:'rub',delete:'drop',escape:'cancel'})[k];if(id){e.preventDefault();$(id).click();return}if(/^[1-6]$/.test(e.key))$('results').children[e.key-1].click()}
 bind('layout',()=>{resetTools();layer=0;render()})
-bind('out',()=>{resetTools();mode(false)})
+bind('out',()=>{resetTools();layer=1;render()})
 bind('apply',()=>{resetTools();layer=0;tool=-1;render()})
 const photoDB=new Promise((resolve,reject)=>{
  let r=indexedDB.open('valley-images',1)
@@ -554,7 +544,18 @@ async function showPhotos(){
  for(let id of d.photos||[]){
  let file=await photoStore(id);if(seq!==photoVersion)return
  let row=document.createElement('div'),img=new Image(),del=document.createElement('button')
- if(file){img.src=URL.createObjectURL(file);img.onclick=()=>{$('fullPhoto').src=img.src;$('photoDialog').showModal()};row.append(img)}
+ if(file){img.src=URL.createObjectURL(file);img.onclick=()=>{$('fullPhoto').src=img.src;$('photoDialog').showModal()};row.append(img)
+ const copy=document.createElement('button');copy.textContent='复制图片'
+ copy.onclick=async()=>{
+  try{
+   const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas')
+   canvas.width=bitmap.width;canvas.height=bitmap.height
+   canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close()
+   const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+   await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
+   copy.textContent='已复制，请到 Issue 粘贴'
+  }catch{alert('无法复制，请直接将已脱敏图片拖入 GitHub 正文')}
+ };row.append(copy)}
  else row.append('图片未保存在此浏览器')
  del.textContent='移除';del.onclick=()=>{historyPush();d.photos=d.photos.filter(k=>k!==id);save();showPhotos()}
  row.append(del);$('photos').append(row)
@@ -574,5 +575,5 @@ $('photo').onchange=async()=>{
  }catch{alert('无法存储图片，请检查浏览器本地存储权限或剩余空间')}
  $('photo').value=''
 }
-automatic();ownerOptions($('quickCrop'),suggest());sync()
-</script></html>
+automatic();sync()
+</script><script src="relay-ui.js"></script></html>

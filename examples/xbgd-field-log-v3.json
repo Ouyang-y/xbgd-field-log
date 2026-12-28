@@ -1,0 +1,87 @@
+{
+  "format": "xbgd-field-log",
+  "version": 3,
+  "records": [
+    {
+      "id": "2e493879-477e-4225-9bff-4c2b2ccfb720",
+      "account": "ext-mint72",
+      "plot": "田 01",
+      "settlement_date": "2026-12-21",
+      "sampling": "preselected",
+      "collection": "own",
+      "note": "示例数据，非真实观测",
+      "layout": {
+        "rows": 4,
+        "cols": 5,
+        "blocked": [
+          19
+        ],
+        "flowers": [
+          {
+            "color": "紫",
+            "at": [
+              20
+            ]
+          }
+        ],
+        "plants": [
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              1
+            ]
+          },
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": true,
+            "maturity_days": 2,
+            "fertilizer": "none",
+            "at": [
+              2
+            ]
+          },
+          {
+            "crop": "custom",
+            "custom_name": "试验植株",
+            "grade": "normal",
+            "friend_watered": null,
+            "maturity_days": null,
+            "fertilizer": null,
+            "at": [
+              12
+            ]
+          }
+        ]
+      },
+      "harvest": {
+        "placements": [
+          {
+            "kind": "colorful_king",
+            "quantity": 1,
+            "king_crop": "tomato",
+            "color": "紫霓",
+            "at": [
+              1
+            ]
+          },
+          {
+            "kind": "unusual",
+            "quantity": 3,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              12
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

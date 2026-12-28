@@ -1,5 +1,5 @@
 name: 农田实测投稿
-description: 提交单个地块、单个结算日的 JSON v2，校验后自动创建审核 PR
+description: 提交详细绘图 v3 单个地块或快速记录 v1 整份接龙，校验后自动创建审核 PR
 title: "[农田实测] "
 body:
   - type: markdown
@@ -10,8 +10,8 @@ body:
   - type: textarea
     id: record
     attributes:
-      label: 单条实测记录
-      description: 只粘贴 JSON 对象，保留 format、version、records。只留一个地块及当前产出模式，不加代码围栏。
+      label: 实测记录
+      description: 只粘贴 JSON 对象，保留 format、version、records。详细绘图只留一个地块，快速记录请核对所有昵称与产出，不加代码围栏。
       render: json
     validations:
       required: true
@@ -19,7 +19,7 @@ body:
     id: notes
     attributes:
       label: 补充说明及脱敏截图
-      description: 逐格模式确实没有产出时，请单独写一行「已确认本期零产出。」（不含引号）。未观察的情况请勿填写为零。
+      description: 图片将原样公开归档，请先脱敏。最多 6 张 PNG、JPEG 或 WebP，每张不超过 8 MiB。逐格模式确实没有产出时，请单独写一行「已确认本期零产出。」（不含引号）。未观察的情况请勿填写为零。
   - type: checkboxes
     id: consent
     attributes:
