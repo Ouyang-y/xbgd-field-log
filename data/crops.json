@@ -1,0 +1,584 @@
+{
+  "version": 1,
+  "colorTags": [
+    "红",
+    "黄",
+    "绿",
+    "青",
+    "蓝",
+    "紫"
+  ],
+  "images": {
+    "small": "瘦小",
+    "normal": "普通",
+    "abundant": "丰硕",
+    "unusual": "奇异",
+    "king": "梦幻果王"
+  },
+  "crops": [
+    {
+      "id": "wheat",
+      "name": "小麦",
+      "days": 1,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "湖青",
+          "rare": false,
+          "tags": [
+            "绿",
+            "青"
+          ]
+        },
+        {
+          "slot": "02",
+          "name": "春翠",
+          "rare": false,
+          "tags": [
+            "绿",
+            "青"
+          ]
+        },
+        {
+          "slot": "03",
+          "name": "芝粉",
+          "rare": false,
+          "tags": [
+            "红"
+          ]
+        },
+        {
+          "slot": "04",
+          "name": "青云",
+          "rare": true,
+          "tags": [
+            "绿",
+            "青"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rice",
+      "name": "水稻",
+      "days": 1,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "青云",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "corn",
+      "name": "玉米",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "青云",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "番茄",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": [
+            "红"
+          ]
+        },
+        {
+          "slot": "02",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": [
+            "黄"
+          ]
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": [
+            "绿",
+            "青"
+          ]
+        },
+        {
+          "slot": "04",
+          "name": "紫霓",
+          "rare": true,
+          "tags": [
+            "紫"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "土豆",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "紫霓",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "dragon-fruit",
+      "name": "火龙果",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "紫霓",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "passion-fruit",
+      "name": "百香果",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "翠雨",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "pineapple",
+      "name": "菠萝",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "翠雨",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "blueberry",
+      "name": "蓝莓",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "湖青",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "翠雨",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "melon",
+      "name": "甜瓜",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "湖青",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "蓝霜",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "chili",
+      "name": "辣椒",
+      "days": 1,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "蓝霜",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "strawberry",
+      "name": "草莓",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "蓝霜",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "cabbage",
+      "name": "卷心菜",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "黄雾",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "carrot",
+      "name": "胡萝卜",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "湖青",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "黄雾",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "garlic",
+      "name": "大蒜",
+      "days": 1,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "湖青",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "莲紫",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "黄雾",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "cucumber",
+      "name": "黄瓜",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "晴蓝",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "芝粉",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "炽阳",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    },
+    {
+      "id": "eggplant",
+      "name": "茄子",
+      "days": 2,
+      "tags": null,
+      "variants": [
+        {
+          "slot": "01",
+          "name": "瑰黄",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "02",
+          "name": "湖青",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "03",
+          "name": "春翠",
+          "rare": false,
+          "tags": null
+        },
+        {
+          "slot": "04",
+          "name": "炽阳",
+          "rare": true,
+          "tags": null
+        }
+      ]
+    }
+  ]
+}

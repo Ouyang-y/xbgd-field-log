@@ -1,0 +1,10 @@
+[
+  {
+    "id": "plantable",
+    "name": "可种地"
+  },
+  {
+    "id": "blocked",
+    "name": "不可种地"
+  }
+]

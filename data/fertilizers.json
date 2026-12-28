@@ -1,0 +1,17 @@
+[
+  {
+    "id": "yield",
+    "name": "硕果累累肥",
+    "default": false
+  },
+  {
+    "id": "quality",
+    "name": "精品提质肥",
+    "default": false
+  },
+  {
+    "id": "growth",
+    "name": "速生促根肥",
+    "default": false
+  }
+]
