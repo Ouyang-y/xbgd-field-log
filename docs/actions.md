@@ -2,7 +2,7 @@
 
 ## [Publish field log](../.github/workflows/pages.yml)
 
-推送到 main 或手动运行时触发。合并数据 PR 也会触发。依次执行格式、接龙、投稿、图片测试及作物资源检查，构建单文件，把产物作为 _site/index.html 上传并部署到 Pages。失败时从 Actions 中查看首个失败步骤。它不会发布个人浏览器的记录。
+推送到 main 或手动运行时触发。合并数据 PR 也会触发。依次执行格式、接龙、投稿、图片测试及作物资源检查，构建单文件，把产物作为 _site/index.html 上传并部署到 Pages。build 任务确认网页非空且上传返回产物 ID 后，独立的 deploy 任务才会读取 github-pages 并部署。若提示找不到产物，请先查看 build 的上传日志和本次运行的 Artifacts。产物缺失或过期时重新运行整个工作流。它不会发布个人浏览器的记录。
 
 ## [Import observation](../.github/workflows/observations.yml)
 
