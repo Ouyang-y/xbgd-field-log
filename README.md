@@ -39,16 +39,16 @@
 
 | 操作 | 按键 |
 |---|---|
-| 绘制、矩形填充、吸取条件 | 左键拖动、Shift 拖动、Alt 点击 |
-| 切换画笔、擦除 | B、E 后左键拖动，也可右键擦除 |
-| 框选、增减选区 | S 后拖动、Ctrl 点击或拖动 |
-| 复制、连续粘贴 | Ctrl+C、Ctrl+V 后点击目标左上格 |
-| 清除选区内容、退出工具 | Delete、Esc |
-| 撤销、重做 | Ctrl+Z、Ctrl+Y 或 Ctrl+Shift+Z |
-| 平移、缩放 | 中键拖动、Ctrl+滚轮 |
-| 种植层 Z / X / C | 普通 / 奇异 / 丰硕 |
-| 产出层 Z / X / C | 普通 / 丰硕 / 奇异 |
-| 产出层 1 至 6 | 瘦小、普通、丰硕、奇异、果王、炫彩果王 |
-| 调整普通或奇异数量 | + / − |
+| 绘制、矩形填充、吸取条件 | <kbd>左键</kbd>拖动、<kbd>Shift</kbd> 拖动、<kbd>Alt</kbd> 点击 |
+| 切换画笔、擦除 | <kbd>B</kbd>、<kbd>E</kbd> 后<kbd>左键</kbd>拖动，也可<kbd>右键</kbd>擦除 |
+| 框选、增减选区 | <kbd>S</kbd> 后拖动、<kbd>Ctrl</kbd> 点击或拖动 |
+| 复制、连续粘贴 | <kbd>Ctrl</kbd>+<kbd>C</kbd>、<kbd>Ctrl</kbd>+<kbd>V</kbd> 后点击目标左上格 |
+| 清除选区内容、退出工具 | <kbd>Delete</kbd>、<kbd>Esc</kbd> |
+| 撤销、重做 | <kbd>Ctrl</kbd>+<kbd>Z</kbd>、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
+| 平移、缩放 | <kbd>中键</kbd>拖动、<kbd>Ctrl</kbd>+<kbd>滚轮</kbd> |
+| 种植层 <kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> | 普通 / 奇异 / 丰硕 |
+| 产出层 <kbd>Z</kbd> / <kbd>X</kbd> / <kbd>C</kbd> | 普通 / 丰硕 / 奇异 |
+| 产出层 <kbd>1</kbd> 至 <kbd>6</kbd> | 瘦小、普通、丰硕、奇异、果王、炫彩果王 |
+| 调整普通或奇异数量 | <kbd>+</kbd> / <kbd>−</kbd> |
 
 [详细操作说明](docs/editor.md) · [数据格式](docs/data.md) · [全部文档](docs/README.md)
