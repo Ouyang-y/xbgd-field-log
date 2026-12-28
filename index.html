@@ -69,7 +69,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <dialog id="review">
 <h2>提交到 GitHub · 仅当前地块</h2>
 <p id="scopeText"></p>
-<p>GitHub 用户名和下方内容会公开。请检查账号代号和备注，移除隐私信息。其他记录、接龙原文与本地截图不会发送。</p>
+<p>GitHub 用户名和下方内容会公开。填写的 UID 和星球码也将公开。请检查账号代号和备注，移除未经授权的信息。其他记录、接龙原文与本地截图不会发送。</p>
 <textarea id="payload" readonly aria-label="投稿正文"></textarea>
 <p id="how"></p>
 <label><input type="checkbox" id="consent" style="width:auto"> 我有权公开此记录，已核对数据和隐私</label>
@@ -88,7 +88,10 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <div class="row"><h2 class="grow">记录信息</h2><button id="remove">删除记录</button></div>
 <div class="row"><label>账号代号<input id="account" placeholder="导出前必填" required></label><label>地块<input id="plot"></label></div>
 <label>结算日期<input type="date" id="end"></label>
-<label>周期 / 备注<input id="note" placeholder="如 第 2 轮"></label>
+<label>备注<input id="note" placeholder="选填"></label>
+<label>UID（选填）<input id="uid" type="text" autocomplete="off"></label>
+<label>星球码（选填）<input id="planet_code" type="text" autocomplete="off"></label>
+<small>填写后会随 JSON 导出，投稿后公开。</small>
 <label><b>是否在看到结果前就决定记录，无论结果如何都上报？</b>（选填）
 <select id="sampling"><option value="">未填写</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
 <label>采集方式<select id="collection"><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
@@ -106,7 +109,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <script src="relay.js"></script><script src="compact.js"></script><script src="submission.js"></script>
 <script src="field-format.js"></script>
 <script>
-const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f,key='xbgd-fields-v3',clone=structuredClone,plants=['可种地','不可种','花','番茄','胡萝卜','玉米','土豆','自定义'],icons=['·','▧','🌸','🍅','🥕','🌽','🥔','🌿'],types=['普通','丰硕','奇异','变异','果王','零产出'],colors=['#47745a','#94692c','#74599b','#9e506f','#926429','#485050'],meta=['account','plot','end','note','sampling','collection'],today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+const $=id=>document.getElementById(id),bind=(id,f)=>$(id).onclick=f,key='xbgd-fields-v3',clone=structuredClone,plants=['可种地','不可种','花','番茄','胡萝卜','玉米','土豆','自定义'],icons=['·','▧','🌸','🍅','🥕','🌽','🥔','🌿'],types=['普通','丰硕','奇异','变异','果王','零产出'],colors=['#47745a','#94692c','#74599b','#9e506f','#926429','#485050'],meta=['account','plot','end','note','uid','planet_code','sampling','collection'],today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
 const library={"小麦": "wheat", "水稻": "rice", "玉米": "corn", "番茄": "tomato", "土豆": "potato", "火龙果": "dragon-fruit", "百香果": "passion-fruit", "菠萝": "pineapple", "蓝莓": "blueberry", "甜瓜": "melon", "辣椒": "chili", "草莓": "strawberry", "卷心菜": "cabbage", "胡萝卜": "carrot", "大蒜": "garlic", "黄瓜": "cucumber", "茄子": "eggplant"}
 for(let n in library)if(!plants.includes(n))plants.push(n)
 types.push('瘦小','炫彩果王');colors.push('#80624e','#965591')
@@ -223,7 +226,7 @@ function rectSelect(y,x){
  render()
 }
 
-function fresh(){return {id:crypto.randomUUID(),account:'',plot:'田 01',end:today(),sampling:'',collection:'其他或不确定',note:'',rows:10,cols:14,land:{},result:{}}}
+function fresh(){return {id:crypto.randomUUID(),account:'',plot:'田 01',end:today(),sampling:'',collection:'其他或不确定',note:'',uid:'',planet_code:'',rows:10,cols:14,land:{},result:{}}}
 let db=[fresh()],idx=0,layer=0,tool=3,res=0,size=48,past=[],future=[],cover={},drag=null
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
 function initMeta(a){
@@ -239,7 +242,7 @@ function updateHistory(){
 }
 function historyPush(){past.push(clone(d));if(past.length>40)past.shift();future.length=0;updateHistory()}
 function select(i){resetTools();idx=i;d=db[i];layer=0;automatic();past.length=0;future.length=0;setFert(defaultFert);sync()}
-function sync(){showPhotos();for(let k of [...meta,'rows','cols'])$(k).value=d[k];render()}
+function sync(){showPhotos();for(let k of [...meta,'rows','cols'])$(k).value=d[k]??'';render()}
 function buttons(id,items,fn){items.forEach((v,i)=>{let e=document.createElement('button');e.textContent=v;e.onclick=()=>fn(i);$(id).append(e)})}
 const maturity={"小麦": 1, "水稻": 1, "玉米": 2, "番茄": 2, "土豆": 2, "火龙果": 2, "百香果": 2, "菠萝": 2, "蓝莓": 2, "甜瓜": 2, "辣椒": 1, "草莓": 2, "卷心菜": 2, "胡萝卜": 2, "大蒜": 1, "黄瓜": 2, "茄子": 2}
 function setDays(){ $('days').value=tool===7?2:(maturity[plants[tool]]??'') }

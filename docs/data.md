@@ -2,6 +2,8 @@
 
 详细绘图和快速记录各自导入、导出。页面只接受本页所列的两种格式。截图、撤销历史和原始接龙不写入 JSON。
 
+两种格式的 records 数组中，每条记录均可选填 uid（UID）与 planet_code（星球码）。两者独立，以字符串保存，保留前导零。网页导出时去除两端空白，留空省略。投稿后公开。
+
 ## 详细绘图
 
 [示例](../examples/xbgd-field-log-v3.json) · [结构定义](../schema/xbgd-field-log-v3.schema.json)

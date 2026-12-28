@@ -107,7 +107,8 @@ function validate(d,submit=false){
  shape(d,'format version date source sampling records')
  check(d.format==='xbgd-relay'&&d.version===1&&/^\d{4}-\d\d-\d\d$/.test(d.date)&&new Date(d.date).toISOString().slice(0,10)===d.date&&arr(d.records)&&d.records.length&&['接龙整理','个人记录'].includes(d.source)&&['未知','是','否'].includes(d.sampling),'请填写日期并添加记录')
  for(const p of d.records){
-  shape(p,'line account batches note review')
+  shape(p,'line account batches note review uid planet_code')
+  check([p.uid,p.planet_code].every(v=>v===undefined||typeof v==='string'),'UID 和星球码须为文本')
   check(num(p.line)&&str(p.account)&&p.account.trim()&&str(p.note)&&str(p.review)&&arr(p.batches)&&p.batches.length,'请检查账号和记录编号')
   const err='第 '+p.line+' 条，请核对组数、果王数及明细'
   if(submit)check(!p.review,'第 '+p.line+' 条尚待确认')

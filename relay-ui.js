@@ -60,6 +60,9 @@ function draw(){
   node('b',bar,'# '+p.line)
   field(bar,'账号代号',p,'account');field(bar,'备注',p,'note')
   btn(bar,'删除',()=>mutate(()=>data.records.splice(data.records.indexOf(p),1)))
+  const codes=node('div',card,null,'row')
+  field(codes,'UID（选填）',p,'uid').autocomplete='off'
+  field(codes,'星球码（选填）',p,'planet_code').autocomplete='off'
   if(p.original)node('div',card,p.original,'original')
   if(p.review){
    const alert=node('div',card,null,'row warning')
@@ -133,7 +136,13 @@ $('rFile').onchange=async e=>{
 }
 function clean(strict){
  const copy=structuredClone(data)
- for(const p of copy.records)delete p.original
+ for(const p of copy.records){
+  delete p.original
+  for(const k of ['uid','planet_code']){
+   if(p[k]?.trim())p[k]=p[k].trim()
+   else delete p[k]
+  }
+ }
  return R.validate(copy,strict)
 }
 bind('rDownload',()=>{
@@ -148,7 +157,7 @@ bind('rSubmit',async()=>{
  try{
  submission=await prepareSubmission(clean(true),null)
  $('review').querySelector('h2').textContent='提交到 GitHub · 整份快速记录'
- $('scopeText').textContent=data.date+' · '+data.records.length+' 条，昵称和备注会公开，请先确认授权。'
+ $('scopeText').textContent=data.date+' · '+data.records.length+' 条，昵称、备注、UID 和星球码会公开，请先确认授权。'
  $('consent').checked=false;$('proceed').disabled=true
  $('payload').value=submission.preview
  $('how').textContent=submission.long?'正文会自动复制，请在 GitHub 粘贴一次。':'GitHub 将预填整份接龙。'

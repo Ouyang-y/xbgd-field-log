@@ -14,6 +14,10 @@ const doc=read(`#接龙
 assert.throws(()=>R.validate(doc,true))
 for(const p of doc.records)delete p.original
 const a=doc.records
+a[0].uid='00001234'
+a[0].planet_code='DEMO1234'
+assert.throws(()=>R.validate({...doc,records:[{...a[0],uid:123}]},true))
+assert.throws(()=>R.validate({...doc,records:[{...a[0],planet_code:null}]},true))
 assert.equal(a.length,7)
 assert.equal(a[0].account,'ext-001')
 assert.equal(a[0].batches[0].total,0)

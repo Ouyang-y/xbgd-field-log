@@ -8,6 +8,8 @@
     {
       "line": 1,
       "account": "ext-001",
+      "uid": "00001234",
+      "planet_code": "DEMO1234",
       "batches": [
         {
           "groups": [

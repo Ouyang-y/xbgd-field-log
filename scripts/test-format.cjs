@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const codec=require('./validate.cjs')
 const record={
- id:'2e493879-477e-4225-9bff-4c2b2ccfb720',account:'ext-mint72',plot:'田 01',
+ id:'2e493879-477e-4225-9bff-4c2b2ccfb720',account:'ext-mint72',uid:'00001234',planet_code:'DEMO1234',plot:'田 01',
  end:'2026-12-21',note:'示例数据，非真实观测',sampling:'已事先选定',collection:'自己的账号直接记录',
  rows:4,cols:5,land:{
   '1,1':{type:3,name:'番茄',grade:'奇异',water:'否',days:'2',fert:'精品提质肥'},
@@ -14,7 +14,13 @@ record.land['4,5'].flower='紫'
 const doc=codec.write([record])
 assert.deepEqual(codec.write(codec.read(doc)),doc)
 assert.equal(codec.read(doc)[0].land['4,5'].flower,'紫')
+assert.equal(doc.records[0].uid,'00001234')
+assert.equal(doc.records[0].planet_code,'DEMO1234')
+const empty=codec.write([{...record,uid:' ',planet_code:''}])
+assert(!('uid' in empty.records[0]||'planet_code' in empty.records[0]))
+assert.deepEqual(codec.write(codec.read(empty)),empty)
 for(const mutate of [
+ d=>d.records[0].uid=123,d=>d.records[0].planet_code=null,
  d=>d.version=1,d=>d.records.push(d.records[0]),
  d=>d.records[0].settlement_date='2026-02-31',
  d=>d.records[0].layout.blocked.push(1),

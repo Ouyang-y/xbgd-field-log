@@ -25,6 +25,7 @@ function fieldFormat(library,palette,plants,cells){
        grade:values(grades),friend_watered:values(water),maturity_days:nullable(num(1,max)),fertilizer:values(fertilizers)}))}),
    harvest:obj({placements:list(obj({...pos,kind:values(kinds),quantity:num(1,max),king_crop:nullable(cropId),color:nullable(label)}))})
  })
+ Object.assign(plot.properties,{uid:str,planet_code:str})
  const schema={$schema:'https://json-schema.org/draft/2020-12/schema',...obj({
    format:choice('xbgd-field-log'),version:choice(3),records:list(plot,1,10000)
  })}
@@ -37,7 +38,8 @@ function fieldFormat(library,palette,plants,cells){
     case 'object':
      check(v&&typeof v==='object'&&!Array.isArray(v),error)
      for(const k of Object.keys(v))check(Object.hasOwn(s.properties,k),path+' 含未知字段 '+k)
-     for(const k of s.required)validate(s.properties[k],v[k],path+'.'+k)
+     for(const k of s.required)check(Object.hasOwn(v,k),error)
+     for(const k of Object.keys(v))validate(s.properties[k],v[k],path+'.'+k)
      break
     case 'array':
      check(Array.isArray(v)&&v.length>=s.minItems&&v.length<=s.maxItems,error)
@@ -62,7 +64,8 @@ function fieldFormat(library,palette,plants,cells){
      row,col,kind:kinds[r.kind],quantity:r.qty,king_crop:r.owner?library[r.owner]:null,color:r.variant||null
    }))
    return {id:d.id,account:d.account,plot:d.plot,settlement_date:d.end||null,
-    sampling:sampling[d.sampling],collection:collection[d.collection],note:d.note,layout,
+    sampling:sampling[d.sampling],collection:collection[d.collection],note:d.note,
+    ...(d.uid?.trim()&&{uid:d.uid.trim()}),...(d.planet_code?.trim()&&{planet_code:d.planet_code.trim()}),layout,
     harvest:{placements}}
  }
  function decode(record,index){
@@ -95,7 +98,7 @@ function fieldFormat(library,palette,plants,cells){
     result[k]=r
    }
    return {id:record.id,account:record.account,plot:record.plot,end:record.settlement_date||'',
-    sampling:lookup(sampling,record.sampling),collection:lookup(collection,record.collection),note:record.note,
+    sampling:lookup(sampling,record.sampling),collection:lookup(collection,record.collection),note:record.note,uid:record.uid??'',planet_code:record.planet_code??'',
     rows:l.rows,cols:l.cols,land,result}
  }
  function read(doc){

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        从[农田实测记录](https://ouyang-y.github.io/xbgd-field-log/)进入会自动填写。请保留数据块原文，核对后直接创建 Issue。
+        从[农田实测记录](https://ouyang-y.github.io/xbgd-field-log/)进入会自动填写。选填的 UID 和星球码也会公开，请先确认授权。请保留数据块原文，核对后直接创建 Issue。
   - type: textarea
     id: submission
     attributes:
