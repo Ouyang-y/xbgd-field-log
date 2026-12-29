@@ -1,0 +1,677 @@
+{
+  "format": "xbgd-field-log",
+  "version": 3,
+  "records": [
+    {
+      "id": "e214d585-20fd-8b63-a3c3-d22f7ee27d56",
+      "account": "Ouyang",
+      "plot": "田 01",
+      "settlement_date": "2026-12-29",
+      "sampling": "preselected",
+      "collection": "own",
+      "note": "第2轮异类果王实验",
+      "layout": {
+        "rows": 20,
+        "cols": 22,
+        "blocked": [],
+        "flowers": [
+          {
+            "color": "紫",
+            "at": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              23,
+              28,
+              45,
+              50,
+              67,
+              72,
+              89,
+              94,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116
+            ]
+          },
+          {
+            "color": "黄",
+            "at": [
+              37,
+              38,
+              39,
+              58,
+              62,
+              80,
+              84
+            ]
+          },
+          {
+            "color": "蓝",
+            "at": [
+              43,
+              44,
+              64,
+              86,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              184,
+              189,
+              206,
+              211,
+              228,
+              233,
+              250,
+              255,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277
+            ]
+          },
+          {
+            "color": "绿",
+            "at": [
+              155,
+              156,
+              157,
+              158,
+              159,
+              160,
+              177,
+              182,
+              199,
+              204,
+              221,
+              226,
+              243,
+              248,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              331,
+              336,
+              338,
+              343,
+              353,
+              358,
+              360,
+              365,
+              375,
+              380,
+              382,
+              387,
+              397,
+              402,
+              404,
+              409,
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              426,
+              427,
+              428,
+              429,
+              430,
+              431
+            ]
+          },
+          {
+            "color": "红",
+            "at": [
+              169,
+              170,
+              171,
+              172,
+              173,
+              174,
+              191,
+              196,
+              213,
+              218,
+              235,
+              240,
+              257,
+              262,
+              279,
+              280,
+              281,
+              282,
+              283,
+              284
+            ]
+          }
+        ],
+        "plants": [
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              24,
+              33,
+              90,
+              93,
+              178,
+              181,
+              185,
+              188,
+              192,
+              195,
+              244,
+              247,
+              251,
+              254,
+              258,
+              398,
+              401
+            ]
+          },
+          {
+            "crop": "potato",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              25,
+              92
+            ]
+          },
+          {
+            "crop": "potato",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "growth",
+            "at": [
+              29,
+              51
+            ]
+          },
+          {
+            "crop": "cucumber",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "growth",
+            "at": [
+              30,
+              75
+            ]
+          },
+          {
+            "crop": "corn",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              31,
+              76
+            ]
+          },
+          {
+            "crop": "potato",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              32,
+              55
+            ]
+          },
+          {
+            "crop": "strawberry",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              34,
+              53,
+              56
+            ]
+          },
+          {
+            "crop": "melon",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              35
+            ]
+          },
+          {
+            "crop": "potato",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              46,
+              71
+            ]
+          },
+          {
+            "crop": "pineapple",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              52,
+              74,
+              377
+            ]
+          },
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              54
+            ]
+          },
+          {
+            "crop": "cabbage",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              57
+            ]
+          },
+          {
+            "crop": "rice",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              59,
+              65,
+              335,
+              339,
+              342,
+              405,
+              408
+            ]
+          },
+          {
+            "crop": "cabbage",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              60
+            ]
+          },
+          {
+            "crop": "chili",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              66,
+              232
+            ]
+          },
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              68
+            ]
+          },
+          {
+            "crop": "cucumber",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              77,
+              78,
+              79
+            ]
+          },
+          {
+            "crop": "cabbage",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              82
+            ]
+          },
+          {
+            "crop": "chili",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              88,
+              253
+            ]
+          },
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              91
+            ]
+          },
+          {
+            "crop": "rice",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              179,
+              180,
+              245,
+              246
+            ]
+          },
+          {
+            "crop": "strawberry",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              186,
+              252
+            ]
+          },
+          {
+            "crop": "melon",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              187
+            ]
+          },
+          {
+            "crop": "cucumber",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              193,
+              194,
+              259
+            ]
+          },
+          {
+            "crop": "rice",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              200,
+              203,
+              222,
+              225
+            ]
+          },
+          {
+            "crop": "strawberry",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              207,
+              229
+            ]
+          },
+          {
+            "crop": "melon",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              210
+            ]
+          },
+          {
+            "crop": "cucumber",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              214,
+              217,
+              236
+            ]
+          },
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              334,
+              361,
+              364,
+              383,
+              386
+            ]
+          },
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              340,
+              341,
+              357,
+              406,
+              407
+            ]
+          },
+          {
+            "crop": "pineapple",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              376,
+              379
+            ]
+          },
+          {
+            "crop": "pineapple",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "fertilizer": "quality",
+            "at": [
+              399,
+              400
+            ]
+          }
+        ]
+      },
+      "harvest": {
+        "placements": [
+          {
+            "kind": "normal",
+            "quantity": 1,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              24,
+              29,
+              30,
+              31,
+              33,
+              34,
+              35,
+              51,
+              52,
+              53,
+              57,
+              59,
+              76,
+              77,
+              78,
+              79,
+              90,
+              178,
+              185,
+              188,
+              192,
+              195,
+              244,
+              254,
+              258,
+              335,
+              339,
+              342,
+              398,
+              408
+            ]
+          },
+          {
+            "kind": "abundant",
+            "quantity": 1,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              32,
+              55
+            ]
+          },
+          {
+            "kind": "unusual",
+            "quantity": 1,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              54,
+              56,
+              65,
+              75,
+              93,
+              251,
+              401,
+              405
+            ]
+          },
+          {
+            "kind": "normal",
+            "quantity": 3,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              74,
+              181
+            ]
+          },
+          {
+            "kind": "normal",
+            "quantity": 2,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              247
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
