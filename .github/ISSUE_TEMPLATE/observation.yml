@@ -7,6 +7,8 @@ body:
       value: |
         推荐从[在线填报页](https://ouyang-y.github.io/xbgd-field-log/)点击「提交当前实测」。手动投稿请填写下方表单，标题保留前缀并补充结算日期。
         GitHub 用户名及正文会公开，请使用匿名代号。选填的 UID 和星球码也会公开，请先确认授权。不要粘贴全部账号备份。
+
+        💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 **Unsubscribe（取消订阅）**，不影响数据收录。
   - type: textarea
     id: record
     attributes:
