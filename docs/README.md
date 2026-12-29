@@ -5,7 +5,7 @@
 | 画田、填收获、备份和投稿 | [网页使用](editor.md) |
 | 了解一条记录及两种产出模式 | [详细绘图 v3 与快速记录 v1](data.md) |
 | 在本机运行、构建单文件、部署 Pages | [HTML 构建](build.md) |
-| 检查投稿校验、图片归档和自动开 PR | [GitHub Actions](actions.md) |
+| 检查投稿校验、图片归档和手动批量审核 | [GitHub Actions](actions.md) |
 | 处理投稿、纠错和隐私问题 | [维护与审核](review.md) |
 | 更换作物图片、维护图鉴 | [资源规范](assets.md) |
 

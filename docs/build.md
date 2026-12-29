@@ -15,6 +15,7 @@ python -m http.server 8000 --bind 127.0.0.1
 ```sh
 node scripts/test-format.cjs
 node scripts/test-relay.cjs
+node scripts/test-review.cjs
 node scripts/test-submission.cjs
 node scripts/test-images.cjs
 python scripts/check_assets.py
@@ -29,4 +30,4 @@ GitHub Pages 的 Source 选择 GitHub Actions。发布任务只部署构建结�
 
 ## 手工验收
 
-用匿名演示记录分别试填落点和快速模式。检查预览包含当前地块或整份接龙，取消时不发送。验证长记录的预填、操作说明和汇总等宽、三种施肥计数、格子详情位置、Issue 附图提示、导出后重新导入。真实提交会公开数据并触发自动化，测试请使用独立测试仓库。
+用匿名演示记录分别试填落点和快速模式。检查预览包含当前地块或整份接龙，取消时不发送。验证长记录的预填、操作说明和汇总等宽、三种施肥计数、格子详情位置、Issue 附图提示、导出后重新导入。真实提交会公开数据并等待维护者手动审核，测试请使用独立测试仓库。

@@ -19,6 +19,7 @@ jobs:
         run: |
           node scripts/test-format.cjs
           node scripts/test-relay.cjs
+          node scripts/test-review.cjs
           node scripts/test-submission.cjs
           node scripts/test-images.cjs
           python3 scripts/check_assets.py

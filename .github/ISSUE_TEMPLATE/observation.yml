@@ -1,5 +1,5 @@
 name: 农田实测投稿
-description: 提交详细绘图 v3 单个地块或快速记录 v1 整份接龙，校验后自动创建审核 PR
+description: 提交详细绘图 v3 单个地块或快速记录 v1 整份接龙，等待维护者手动批量审核
 title: "[农田实测] "
 body:
   - type: markdown
