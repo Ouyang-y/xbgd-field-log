@@ -1,0 +1,687 @@
+{
+  "format": "xbgd-relay",
+  "version": 1,
+  "date": "2026-12-29",
+  "source": "接龙整理",
+  "sampling": "未知",
+  "records": [
+    {
+      "line": 1,
+      "account": "yjj",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 21
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 2,
+      "account": "sunshine",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 19
+            }
+          ],
+          "total": 3,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 3,
+      "account": "瑾中梦",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 23
+            }
+          ],
+          "total": 3,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 4,
+      "account": "Loshie",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 8
+            },
+            {
+              "layout": "2+1",
+              "count": 8
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 5,
+      "account": "星",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "T型",
+              "count": 12
+            },
+            {
+              "layout": "2+1",
+              "count": 2
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 6,
+      "account": "bgk",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+2间熟",
+              "count": 7
+            },
+            {
+              "layout": "2+1",
+              "count": 3
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 7,
+      "account": "安木曜",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 17
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 8,
+      "account": "uni_枫陌",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 22
+            },
+            {
+              "layout": "2+2",
+              "count": 4
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 9,
+      "account": "临渊",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 6
+            },
+            {
+              "layout": "2+2",
+              "count": 8
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 10,
+      "account": "叶柠",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 18
+            }
+          ],
+          "total": 1,
+          "details": []
+        },
+        {
+          "groups": [
+            {
+              "layout": "2+2",
+              "count": 2
+            }
+          ],
+          "total": 2,
+          "details": [
+            {
+              "count": 1,
+              "kind": "炫彩",
+              "color": "晴蓝"
+            }
+          ]
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 11,
+      "account": "聆森",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 14
+            },
+            {
+              "layout": "2+2",
+              "count": 1
+            }
+          ],
+          "total": 2,
+          "details": [
+            {
+              "count": 2,
+              "kind": "普通",
+              "crop": "小麦"
+            }
+          ]
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 12,
+      "account": "和歌酱才没有腹黑",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 10
+            }
+          ],
+          "total": 2,
+          "details": [
+            {
+              "count": 2,
+              "kind": "普通"
+            }
+          ]
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 13,
+      "account": "和歌酱才没有腹黑",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 15
+            }
+          ],
+          "total": 1,
+          "details": [
+            {
+              "count": 1,
+              "kind": "普通"
+            }
+          ]
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 14,
+      "account": "和歌酱才没有腹黑",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 8
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 15,
+      "account": "...",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 10
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 16,
+      "account": "None",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 9
+            },
+            {
+              "layout": "T型",
+              "count": 3
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 17,
+      "account": "AAA汉堡贝批发",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 6
+            },
+            {
+              "layout": "2+2间熟",
+              "count": 4
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 18,
+      "account": "超级战士",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "T型",
+              "count": 12
+            },
+            {
+              "layout": "T型",
+              "count": 11,
+              "fertilizer": "速生促根肥"
+            },
+            {
+              "layout": "T型",
+              "count": 1,
+              "fertilizer": "精品提质肥"
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 19,
+      "account": "陌阡洛浩",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "T型",
+              "count": 9
+            },
+            {
+              "layout": "2+1",
+              "count": 3
+            }
+          ],
+          "total": 2,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 20,
+      "account": "今辰",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 9
+            },
+            {
+              "layout": "T型",
+              "count": 6
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 21,
+      "account": "Circe_",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 10
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 22,
+      "account": "Coisini",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 10
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 23,
+      "account": "Vv1",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 23
+            }
+          ],
+          "total": 3,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 24,
+      "account": "无常星阵",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 4
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 25,
+      "account": "澪",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 17
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 26,
+      "account": "ext-026",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 7
+            }
+          ],
+          "total": 1,
+          "details": [
+            {
+              "count": 1,
+              "kind": "普通"
+            }
+          ]
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 27,
+      "account": "不觉",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+2",
+              "count": 7
+            }
+          ],
+          "total": 3,
+          "details": []
+        },
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 8
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 28,
+      "account": "ext-028",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+2间熟",
+              "count": 3,
+              "crop": "蓝莓",
+              "fertilizer": "精品提质肥"
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 29,
+      "account": "芙fu福教主教",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 8
+            }
+          ],
+          "total": 0,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 30,
+      "account": "yipeee",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 16,
+              "fertilizer": "速生促根肥"
+            }
+          ],
+          "total": 2,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 31,
+      "account": "买菜菜菜",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 16,
+              "fertilizer": "速生促根肥",
+              "days": 1
+            }
+          ],
+          "total": 2,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    },
+    {
+      "line": 32,
+      "account": "哈库-阿普塔",
+      "batches": [
+        {
+          "groups": [
+            {
+              "layout": "2+1",
+              "count": 15
+            }
+          ],
+          "total": 1,
+          "details": []
+        }
+      ],
+      "note": "",
+      "review": ""
+    }
+  ]
+}
