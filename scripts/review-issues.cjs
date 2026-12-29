@@ -54,14 +54,15 @@ function assertCurrent(item){
  if(!eligible(current)||current.body!==item.body)throw Error('投稿已变化')
 }
 // GitHub exposes PR conversation comments through the issue comments API.
-function commentOnPR(pr,text){
+function commentOnPR(pr,item,text,read=list,write=send){
+ if(pr.number===item.n||pr.body!=='Closes #'+item.n||!pr.head.ref.startsWith('bot/observation-'+item.n+'-run-'))throw Error('PR 与投稿编号不匹配')
  const n=pr.number
- const marker='<!-- xbgd-observation-summary -->'
- const old=list('issues/'+n+'/comments?per_page=100').find(c=>c.user.login==='github-actions[bot]'&&c.body.startsWith(marker))
- const body=marker+'\n'+text
+ const marker='<!-- xbgd-observation-summary:'+item.n+' -->'
+ const old=read('issues/'+n+'/comments?per_page=100').find(c=>c.user.login==='github-actions[bot]'&&c.body.startsWith(marker))
+ const body=marker+'\n来源 Issue #'+item.n+'\n\n'+text
  if(old?.body===body)return
- if(old)send('PATCH','issues/comments/'+old.id,{body})
- else send('POST','issues/'+n+'/comments',{body})
+ if(old)write('PATCH','issues/comments/'+old.id,{body})
+ else write('POST','issues/'+n+'/comments',{body})
 }
 function makeCommit(item,temp,title,base){
  const {file,n,images,doc}=item
@@ -78,6 +79,29 @@ function makeCommit(item,temp,title,base){
  }
  return git('commit-tree',git('write-tree'),'-p',base,'-m',title)
 }
+function closeSource(item,read=latest,write=send){
+ const issue=read(item.n)
+ if(issue.pull_request||issue.body!==item.body)throw Error('原投稿已变化，请人工核对')
+ if(issue.state==='closed')return
+ if(!eligible(issue))throw Error('原投稿不再符合入库条件')
+ const closed=write('PATCH','issues/'+item.n,{state:'closed',state_reason:'completed'})
+ if(closed.state!=='closed')throw Error('未能关闭原 Issue')
+}
+function recover(item,root){
+ const doc=parse(item)
+ const file=path.join(root,parse.archiveFile(doc,item.number))
+ if(!fs.existsSync(file))return false
+ const saved=JSON.parse(fs.readFileSync(file,'utf8'))
+ if(!require('node:util').isDeepStrictEqual(doc,saved))return false
+ const index=path.join(root,'images','issue-'+item.number,'index.json')
+ const urls=fs.existsSync(index)?JSON.parse(fs.readFileSync(index)).map(i=>i.url):[]
+ if(!require('node:util').isDeepStrictEqual(urls,require('./issue-images.cjs').links(item.body)))return false
+ const prs=list('pulls?state=closed&base=main&per_page=100')
+ const found=prs.find(p=>p.merged_at&&p.head.label.startsWith(env.GITHUB_REPOSITORY.split('/')[0]+':bot/observation-'+item.number)&&p.base.repo.full_name===env.GITHUB_REPOSITORY&&p.user.login==='github-actions[bot]'&&p.body==='Closes #'+item.number)
+ if(!found)return false
+ closeSource({n:item.number,body:item.body})
+ return true
+}
 async function main(){
  const root='observations',repo=env.GITHUB_REPOSITORY
  const temp=fs.mkdtempSync(path.join(env.RUNNER_TEMP,'review-'))
@@ -86,6 +110,13 @@ async function main(){
  const pulls=list('pulls?state=open&per_page=100&base=main')
  if(pulls.some(p=>p.head.repo?.full_name===repo&&p.head.ref==='bot/observations-batch'))throw Error('请先处理旧汇总 PR，避免重复收录')
  fs.mkdirSync(root,{recursive:true})
+ for(const item of issues.filter(eligible)){
+  if(skip.has(item.number)||!parse.archived(root,item.number))continue
+  try{
+   if(recover(item,root))summary('已核对已合并投稿并补关 #'+item.number)
+   else summary('已入库 #'+item.number+'，请人工核对关闭状态')
+  }catch{summary('补关失败 #'+item.number+'，请人工核对')}
+ }
  summary('## 实测审核\n\n| Issue | 校验结果 |\n|---|---|')
  const accepted=await collect({issues,skip,prior:parse.previous(root),root,
   download:i=>archive(i,temp,fetch,{repo,token:env.GH_TOKEN}),
@@ -98,7 +129,12 @@ async function main(){
  let expected=base,merged=0
  for(const item of accepted){
   const {n}=item
-  const branch='bot/observation-'+n,ref='refs/heads/'+branch
+  const prefix='bot/observation-'+n+'-run-'
+  const related=pulls.filter(p=>p.head.repo?.full_name===repo&&(p.head.ref===prefix.slice(0,-5)||p.head.ref.startsWith(prefix)))
+  if(related.some(p=>!p.head.ref.startsWith(prefix))||related.length>1){
+   summary('旧 PR 仍开放，请先处理 Issue #'+n);continue
+  }
+  const branch=related[0]?.head.ref||prefix+env.GITHUB_RUN_ID+'-'+env.GITHUB_RUN_ATTEMPT,ref='refs/heads/'+branch
   let stage='生成汇总'
   try{
    const {title,text,totals}=result(item)
@@ -121,7 +157,7 @@ async function main(){
    assertCurrent(item)
    if(get('git/ref/heads/main').object.sha!==expected)throw Error('main 已变化')
    stage='发布 PR 汇总评论'
-   commentOnPR(current,text)
+   commentOnPR(current,item,text)
    stage='Squash 合并'
    assertCurrent(item)
    const merge=send('PUT','pulls/'+pr.number+'/merge',{sha,merge_method:'squash',commit_title:title+' · PR #'+pr.number,commit_message:text+'\n\nCloses #'+n})
@@ -129,7 +165,8 @@ async function main(){
    expected=merge.sha
    merged++
    summary('\n- Issue #'+n+' · [PR #'+pr.number+']('+pr.html_url+') 已合并 · '+totals)
-
+   stage='已合并，关闭对应 Issue'
+   closeSource(item)
   }catch(e){
    summary('\n- Issue #'+n+'：'+stage+'失败，请查看日志。')
    console.error('Issue #'+n+' '+stage+'失败',e.status||e.message.slice(0,100))
@@ -138,5 +175,5 @@ async function main(){
  }
  summary('\n共合并 '+merged+' 份。')
 }
-module.exports={collect,excluded,makeCommit}
+module.exports={collect,excluded,makeCommit,commentOnPR,closeSource}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})

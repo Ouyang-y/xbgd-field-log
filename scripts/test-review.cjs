@@ -55,6 +55,18 @@ async function test(){
    assert.equal(git('diff','--name-only',base,sha),'observations/'+file.replaceAll('\\','/'))
   }
  }finally{process.chdir(cwd);fs.rmSync(work,{recursive:true,force:true})}
+ const {commentOnPR,closeSource}=require('./review-issues.cjs')
+ const routes=[]
+ const write=(method,route,payload)=>{routes.push(route);return payload}
+ for(const n of [3,5]){
+  const item={n,body:'source'}
+  const pr={number:n+1,body:'Closes #'+n,head:{ref:'bot/observation-'+n+'-run-1-1'}}
+  commentOnPR(pr,item,'summary',()=>[],write)
+  assert.throws(()=>commentOnPR(pr,{n:99},'summary',()=>[],write))
+  closeSource(item,()=>({...issues[6],body:'source'}),write)
+  assert.throws(()=>closeSource(item,()=>({...issues[6],body:'edited'}),write))
+ }
+ assert.deepEqual(routes,['issues/4/comments','issues/3','issues/6/comments','issues/5'])
  console.log('batch checks passed')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

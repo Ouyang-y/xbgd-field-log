@@ -8,7 +8,7 @@ on:
         type: string
 permissions:
   contents: write
-  issues: read
+  issues: write
   pull-requests: write
 concurrency:
   group: observations-review
