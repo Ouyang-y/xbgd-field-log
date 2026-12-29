@@ -16,16 +16,33 @@ function parse(issue){
  if(!zero&&!h.placements.length)throw Error("请确认零产出")
  return doc
 }
+function checkRecord(doc,prior){
+ const row=doc.records[0]
+ if(doc.format==='xbgd-relay'){
+  if(prior.some(d=>JSON.stringify(d)===JSON.stringify(doc)))throw Error('接龙已入库')
+  return
+ }
+ const records=prior.flatMap(d=>d.records)
+ const same=records.filter(r=>r.id===row.id)
+ if(!same.length)return
+ if(same.some(r=>r.settlement_date===row.settlement_date))throw Error('同一记录当日已入库')
+ // Stable across retries and repeated submissions from the original local record.
+ const bytes=require('node:crypto').createHash('sha256').update(row.id+'/'+row.settlement_date).digest()
+ bytes[6]=(bytes[6]&15)|128
+ bytes[8]=(bytes[8]&63)|128
+ const id=bytes.toString('hex').match(/^(.{8})(.{4})(.{4})(.{4})(.{12})/).slice(1).join('-')
+ if(records.some(r=>r.id===id))throw Error('跨日记录已入库')
+ row.id=id
+}
 module.exports=parse
+module.exports.checkRecord=checkRecord
 if(require.main===module){
  const issue=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH)).issue
- const doc=parse(issue),id=doc.records[0].id
+ const doc=parse(issue)
  const dir='observations'
  fs.mkdirSync(dir,{recursive:true})
  const name='issue-'+Number(issue.number)+'.json'
- for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.json'))){
-  const previous=JSON.parse(fs.readFileSync(dir+'/'+f))
-  if(f===name||(id?previous.records.some(r=>r.id===id):JSON.stringify(previous)===JSON.stringify(doc)))throw Error('已入库，请人工复核')
- }
+ if(fs.existsSync(dir+'/'+name))throw Error('Issue 已入库')
+ checkRecord(doc,fs.readdirSync(dir).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(dir+'/'+f))))
  fs.writeFileSync(dir+'/'+name,JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
 }

@@ -2,6 +2,15 @@ const assert=require('node:assert/strict')
 const codec=require('./validate.cjs'),parse=require('./import-issue.cjs'),prepare=require('../submission.js')
 const {records}=require('../examples/xbgd-field-log-v3.json')
 async function test(){
+ const prior={format:'xbgd-field-log',version:3,records:[structuredClone(records[0])]}
+ assert.throws(()=>parse.checkRecord(structuredClone(prior),[prior]))
+ const next=structuredClone(prior)
+ next.records[0].settlement_date='2026-12-29'
+ const repeat=structuredClone(next)
+ parse.checkRecord(next,[prior])
+ codec.read(next)
+ assert.notEqual(next.records[0].id,prior.records[0].id)
+ assert.throws(()=>parse.checkRecord(repeat,[prior,next]))
 for(const row of records){
  const doc={format:'xbgd-field-log',version:3,records:[structuredClone(row)]}
  const result=await prepare(doc,codec)
