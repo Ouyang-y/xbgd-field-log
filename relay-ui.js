@@ -8,6 +8,38 @@ const node=(tag,parent,text,cls)=>{
  if(cls)e.className=cls
  return e
 }
+function splitDialog(p,b){
+ const dlg=node('dialog',document.body)
+ dlg.style.cssText='width:min(760px,95vw);border:1px solid #b7d4c1;border-radius:14px;color:inherit'
+ dlg.onclose=()=>dlg.remove()
+ node('h2',dlg,'拆分产出 · 共 '+b.total+' 个果王')
+ node('p',dlg,'逐项填写各阵型的数量，未分配到的阵型填 0。相同阵型保留原来的多组种植条件。')
+ const parts=R.partitions(b)
+ const inputs=parts.map(()=>[])
+ const items=[...b.details,{kind:'未列明细',count:b.total-R.sum(b.details,'count')}]
+ for(const v of items){
+  node('b',dlg,[v.kind,v.crop,v.color].filter(Boolean).join(' · ')+' × '+v.count)
+  const row=node('div',dlg,null,'row')
+  parts.forEach((part,i)=>{
+   const l=node('label',row,R.layoutName(part.groups[0])+'（'+R.sum(part.groups,'count')+' 组）')
+   l.style.minWidth='110px'
+   const input=node('input',l)
+   input.type='number';input.min=0;input.max=v.count;input.value=0;input.disabled=v.count===0
+   inputs[i].push(input)
+  })
+ }
+ const error=node('p',dlg);error.style.color='#a43828'
+ const actions=node('div',dlg,null,'row')
+ btn(actions,'取消',()=>dlg.close())
+ btn(actions,'保存拆分',()=>{
+  try{
+   const result=R.allocate(b,inputs.map(row=>row.map(input=>input.valueAsNumber)))
+   dlg.close()
+   mutate(()=>p.batches.splice(p.batches.indexOf(b),1,...result))
+  }catch(e){error.textContent=e.message}
+ },'primary')
+ dlg.showModal()
+}
 function snapshot(){undo.push(JSON.stringify(data));if(undo.length>40)undo.shift();redo=[]}
 function mutate(fn){snapshot();fn();draw()}
 function travel(from,to){if(from.length){to.push(JSON.stringify(data));data=JSON.parse(from.pop());draw()}}
@@ -28,10 +60,10 @@ function field(parent,title,obj,key,options,number=false,list){
   else obj[key]=key==='days'?+e.value:e.value
   update()
  }
- if(options)e.onchange=()=>{if(key==='layout'&&!['未知','其他'].includes(obj.layout))delete obj.custom;draw()}
+ if(options)e.onchange=()=>{if(key==='kind'&&obj.kind!=='炫彩')delete obj.color;if(key==='layout'&&!['未知','其他'].includes(obj.layout))delete obj.custom;draw()}
  return e
 }
-for(const [id,items] of [['rCrops',crops],['rColors',colors]]){
+for(const [id,items] of [['rCrops',crops]]){
  const l=node('datalist',$('relay'));l.id=id;for(const v of items)l.append(new Option(v,v))
 }
 function report(){
@@ -48,10 +80,15 @@ function report(){
 }
 $('rVerified').onchange=report
 function update(){
+ for(const box of document.querySelectorAll('#rCards .allocation')){
+  const b=box.batch
+  box.style.display=R.mixed(b)?'flex':'none'
+  box.closest('section').classList.toggle('attention',R.isPending(box.person))
+ }
  report()
  const bs=data.records.flatMap(p=>p.batches)
- const pending=data.records.filter(p=>p.review)
- const known=data.records.filter(p=>!p.review).flatMap(p=>p.batches)
+ const pending=data.records.filter(R.isPending)
+ const known=data.records.filter(p=>!R.isPending(p)).flatMap(p=>p.batches)
  $('rSummary').textContent=data.records.length+' 条 · '+R.sum(bs.flatMap(b=>b.groups),'count')+' 组 · 已填 '+R.sum(bs,'total')+' 果王（无待核对标记 '+R.sum(known,'total')+'） · '+bs.filter(b=>b.total===null).length+' 项未填 · '+pending.length+' 条待核对'
  $('rUndo').disabled=!undo.length;$('rRedo').disabled=!redo.length
  for(const el of document.querySelectorAll('#rCards .balance')){
@@ -68,8 +105,8 @@ function draw(){
  field(top,'是否提前决定无论结果如何都记录？',data,'sampling',['未知','是','否'])
  const cards=$('rCards');cards.replaceChildren()
  for(const p of data.records){
-  if(only&&!p.review)continue
-  const card=node('section',cards,null,p.review?'attention':'')
+  if(only&&!R.isPending(p))continue
+  const card=node('section',cards,null,R.isPending(p)?'attention':'')
   const bar=node('div',card,null,'row')
   node('b',bar,'# '+p.line)
   field(bar,'账号代号',p,'account');field(bar,'备注',p,'note')
@@ -88,6 +125,10 @@ function draw(){
    const head=node('div',box,null,'row')
    node('b',head,'统计 '+(i+1)+(b.groups.length>1?' · 合并产出':' · 分组产出'),'grow')
    if(p.batches.length>1)btn(head,'移除此统计',()=>mutate(()=>p.batches.splice(i,1)))
+   const panel=node('div',box,null,'row allocation')
+   panel.batch=b;panel.person=p
+   node('small',panel,'混合阵型（归属未知），可直接保留合计','grow')
+   btn(panel,'拆分产出',()=>splitDialog(p,b))
    b.groups.forEach((g,j)=>{
     const row=node('div',box,null,'row')
     field(row,'布局',g,'layout',R.layouts)
@@ -98,7 +139,7 @@ function draw(){
     field(row,'施肥',g,'fertilizer',R.fert)
     field(row,'好友浇水',g,'water',['未知','有','无'])
     if(b.groups.length>1){
-     btn(row,'拆分',()=>mutate(()=>{b.groups.splice(j,1);p.batches.push(R.batch([g]));p.review='拆分后请重新分配果王总数和明细'}))
+     btn(row,'拆分',()=>R.mixed(b)?splitDialog(p,b):mutate(()=>{b.groups.splice(j,1);p.batches.push(R.batch([g]));p.review='拆分后请重新分配果王总数和明细'}))
      btn(row,'移除',()=>mutate(()=>b.groups.splice(j,1)))
     }
    })
@@ -111,8 +152,24 @@ function draw(){
    b.details.forEach((v,k)=>{
     const detail=node('div',box,null,'row')
     field(detail,'类型',v,'kind',R.kinds)
-    field(detail,'所属作物',v,'crop',null,false,'rCrops')
-    field(detail,'色名',v,'color',null,false,'rColors')
+    const cropInput=field(detail,'所属作物',v,'crop',null,false,'rCrops')
+    const label=node('label',detail,'色名')
+    const select=node('select',label)
+    function options(){
+     const list=R.cropColors(v.crop)||colors
+     label.hidden=v.kind!=='炫彩'&&!v.color
+     select.replaceChildren(new Option('未知',''),...list.map(c=>new Option(c,c)))
+     if(R.mismatch(v)){
+      const invalid=new Option('请修正：'+v.color,'__invalid')
+      invalid.disabled=true;select.add(invalid);select.value=invalid.value
+     }else select.value=v.color||''
+    }
+    options()
+    cropInput.addEventListener('input',()=>{
+     if(R.mismatch(v))delete v.color
+     options();update()
+    })
+    select.onchange=()=>mutate(()=>{if(select.value)v.color=select.value;else delete v.color})
     field(detail,'数量',v,'count',null,true)
     btn(detail,'移除',()=>mutate(()=>b.details.splice(k,1)))
    })
@@ -177,6 +234,7 @@ function clean(strict){
  const copy=structuredClone(data)
  for(const p of copy.records){
   delete p.original
+  for(const b of p.batches)delete b.mixed_confirmed
   for(const k of ['uid','planet_code']){
    if(p[k]?.trim())p[k]=p[k].trim()
    else delete p[k]

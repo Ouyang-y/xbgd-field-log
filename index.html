@@ -88,7 +88,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <div id="rInfo" class="row"></div>
 <textarea id="rRaw" placeholder="粘贴接龙原文，每条一行。例如&#10;1.18组2+1 0果王&#10;2.薄荷 12组2+1 1果王 7组T 1果王"></textarea>
 <div class="row"><button class="primary" id="rParse">识别并预览</button><small>请核对结算日期、昵称和识别结果。原文仅供本地校对，导出不含原文。</small></div>
-<details><summary>填写与布局说明</summary>同一个总数对应多种布局时添加条件，分别计数时添加独立统计。果王总数包含明细，剩余数量视为类型未知。空白不等于零。<br>每组含一丰硕、一奇异。2+1 另有一株当日结果苗和一格不可种地，2+2 有两株当日结果苗。间熟与 T 型各有一株当日、一株次日，轮作归 T 型。异种 2+1 的当日苗不同种，独立实验记录。</details></section>
+<details><summary>填写与布局说明</summary>同一个总数对应多种布局时添加条件，分别计数时添加独立统计。果王总数包含明细，剩余数量视为类型未知。空白不等于零。<br>每组含一丰硕、一奇异。2+1 另有一株当日结果苗和一格不可种地，2+2 有两株当日结果苗。间熟与 T 型各有一株当日、一株次日，轮作归 T 型。异种 2+1 的当日苗不同种，独立实验记录。3n 和 3N 统一按 3n 统计。混合阵型可直接保留合计，也可按实际情况拆分。</details></section>
 <nav id="rTools"><b id="rSummary"></b><button id="rAdd">＋ 记录者</button><button id="rUndo">撤销</button><button id="rRedo">重做</button><label><input type="checkbox" id="rOnly"> 仅待核对</label><button id="rDownload">下载 JSON</button><button id="rSubmit">提交 GitHub ↗</button><small class="mailTip">💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 <strong>Unsubscribe（取消订阅）</strong>，不影响数据收录。</small></nav>
 <section id="rReport">
 <div class="row"><h2 class="grow">阵型汇总</h2><label style="flex:none"><input type="checkbox" style="width:auto" id="rVerified"> 排除待核对记录</label></div>

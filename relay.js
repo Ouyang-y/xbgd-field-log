@@ -1,5 +1,5 @@
 const Relay=(()=>{
-const layouts=['2+1','2+2','2+2间熟','T型','异种2+1','其他','未知']
+const layouts=['2+1','2+2','2+2间熟','T型','异种2+1','3n','其他','未知']
 const fert=['未知','精品提质肥','速生促根肥','硕果累累肥','未施肥']
 const kinds=['未知','普通','炫彩']
 const sum=(a,key)=>a.reduce((n,v)=>n+(v[key]??0),0)
@@ -23,7 +23,7 @@ function parse(text,date,crops,colors){
    out.records.push(p)
    p.original=part
    if(start<0){p.review='未识别组数';p.batches=[batch([group('未知',null)])];continue}
-   s=s.slice(start).replace(/([一二两三四五六七八九十]+)(?=个|组|天熟|日熟|果王|普通|炫彩|辣椒|小麦|水稻)/g,(_,v)=>{
+   s=s.slice(start).replaceAll('幻彩','炫彩').replace(/([一二两三四五六七八九十]+)(?=个|组|天熟|日熟|果王|普通|炫彩|辣椒|小麦|水稻)/g,(_,v)=>{
     const digit=c=>'〇一二三四五六七八九'.indexOf(c?.replace('两','二'))
     let [a,b]=v.split('十')
     return b===undefined?digit(a):(a?digit(a):1)*10+(b?digit(b):0)
@@ -32,9 +32,9 @@ function parse(text,date,crops,colors){
    let groups=[],batches=[],last
    const subtotal=chunks.length>2&&+chunks[0][1]===chunks.slice(1).reduce((n,c)=>n+Number(c[1]),0)&&chunks.slice(1).every(c=>/^[12][天日]熟/.test(c[2]))
    for(let [,count,t] of chunks){
-    const match=t.match(/^(异种2\+1|2\+1|21|(?:2\+2|22)\s*间熟|2\+2|22|[tT]\s*[形型]?\s*(?:间熟)?|轮作|间熟|\d[+*×]\d)/)
+    const match=t.match(/^(3[nN]|异种2\+1|2\+1|21|(?:2\+2|22)\s*间熟|2\+2|22|[tT]\s*[形型]?\s*(?:间熟)?|轮作|间熟|\d[+*×]\d)/)
     const code=match?.[0]?.trim()
-    let layout=!code?last||'未知':/^t|轮作/i.test(code)?'T型':code==='间熟'?'未知':code.includes('间熟')?'2+2间熟':code==='21'?'2+1':code==='22'?'2+2':layouts.includes(code)?code:'其他'
+    let layout=!code?last||'未知':/^t|轮作/i.test(code)?'T型':/^3n$/i.test(code)?'3n':code==='间熟'?'未知':code.includes('间熟')?'2+2间熟':code==='21'?'2+1':code==='22'?'2+2':layouts.includes(code)?code:'其他'
     let g=group(layout,+count)
     if(layout==='其他'){g.custom=code;issues.push('请核对布局 '+code)}
     if(layout==='未知'){issues.push(code||'布局未知');g.custom=code||''}
@@ -113,7 +113,7 @@ function validate(d,submit=false){
   const err='第 '+p.line+' 条，请核对组数、果王数及明细'
   if(submit)check(!p.review,'第 '+p.line+' 条尚待确认')
   for(const b of p.batches){
-   shape(b,'groups total details')
+   shape(b,'groups total details mixed_confirmed')
    check(arr(b.groups)&&b.groups.length&&arr(b.details)&&(num(b.total,0)||(!submit&&b.total===null&&p.review)),err)
    for(const g of b.groups){
     shape(g,'layout count days fertilizer water crop custom')
@@ -125,10 +125,44 @@ function validate(d,submit=false){
     if(submit&&v.color)check(v.kind==='炫彩','请核对炫彩色名与类型')
     check(num(v.count)&&kinds.includes(v.kind)&&[v.crop,v.color].every(x=>x===undefined||str(x)),err)
    }
+   check(b.mixed_confirmed===undefined||b.mixed_confirmed===true,err)
+   if(submit&&b.details.some(mismatch))throw Error('第 '+p.line+' 条色名与作物不符')
    check(sum(b.details,'count')<=(b.total??0)&&(!b.groups.every(g=>layouts.indexOf(g.layout)<5)||b.total<=sum(b.groups,'count')),err)
   }
  }
  return d
+}
+const layoutName=g=>g.custom?.trim()&&['其他','未知'].includes(g.layout)?g.layout+' · '+g.custom.trim():g.layout
+const mixed=b=>b.total>0&&new Set(b.groups.map(layoutName)).size>1
+const catalog=typeof module==='undefined'?null:Object.fromEntries(require('./data/crops.json').crops.map(c=>[c.name,c.variants.map(v=>v.name)]))
+function cropColors(crop){
+ const table=catalog||palette
+ return Object.hasOwn(table,crop?.trim())?table[crop.trim()]:null
+}
+const mismatch=v=>!!(v.color&&cropColors(v.crop)&&!cropColors(v.crop).includes(v.color))
+const isPending=p=>!!p.review||p.batches.some(b=>b.details.some(mismatch))
+function partitions(b){
+ const map=new Map()
+ for(const g of b.groups){
+  const key=layoutName(g)
+  if(!map.has(key))map.set(key,batch([]))
+  map.get(key).groups.push(g)
+ }
+ return [...map.values()]
+}
+function allocate(b,values){
+ const parts=partitions(b)
+ const columns=[...b.details.map(v=>v.count),b.total-sum(b.details,'count')]
+ if(values.length!==parts.length||values.some(row=>row.length!==columns.length||row.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error('请填写非负整数')
+ columns.forEach((count,k)=>{
+  if(values.reduce((n,row)=>n+row[k],0)!==count)throw Error('各阵型分配数量之和须与每一项原数量一致')
+ })
+ parts.forEach((part,i)=>{
+  part.total=values[i].reduce((a,b)=>a+b,0)
+  if(layouts.indexOf(part.groups[0].layout)<5&&part.total>sum(part.groups,'count'))throw Error(layoutName(part.groups[0])+' 的果王数超过组数')
+  part.details=b.details.map((v,k)=>({...v,count:values[i][k]})).filter(v=>v.count)
+ })
+ return parts
 }
 function summarize(records,verified=false){
  const rows=new Map()
@@ -143,29 +177,28 @@ function summarize(records,verified=false){
  }
  const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=100000
  for(const p of records){
-  if(verified&&p.review)continue
+  if(verified&&isPending(p))continue
   for(const b of p.batches){
    const n=sum(b.groups,'count')
    if(!b.groups.every(g=>valid(g.count))||!(b.total===0||valid(b.total))||
       !b.details.every(v=>valid(v.count))||sum(b.details,'count')>b.total||
-      (b.total>n&&b.groups.every(g=>!['未知','其他'].includes(g.layout)))){
+      (b.total>n&&b.groups.every(g=>layouts.indexOf(g.layout)<5))){
     skipped++;continue
    }
-   if(p.review)pending++
-   const name=g=>g.custom?.trim()&&['其他','未知'].includes(g.layout)?g.layout+' · '+g.custom.trim():g.layout
-   const types=new Set(b.groups.map(name))
+   if(isPending(p))pending++
+   const types=new Set(b.groups.map(layoutName))
    if(!b.total){
-    for(const g of b.groups)add(name(g),g.count,0,0,0)
+    for(const g of b.groups)add(layoutName(g),g.count,0,0,0)
     continue
    }
    const colorful=sum(b.details.filter(v=>v.kind==='炫彩'),'count')
    const plain=sum(b.details.filter(v=>v.kind==='普通'),'count')
-   add(types.size===1?name(b.groups[0]):'混合阵型（归属未知）',n,b.total,colorful,b.total-colorful-plain)
+   add(types.size===1?layoutName(b.groups[0]):'混合阵型（归属未知）',n,b.total,colorful,b.total-colorful-plain)
   }
  }
  const rank=r=>layouts.findIndex(v=>r.name.split(' · ')[0]===v)
  return {rows:[...rows.values()].sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b))),total,skipped,pending}
 }
-return {layouts,fert,kinds,sum,group,batch,person,doc,parse,validate,summarize}
+return {mixed,isPending,cropColors,mismatch,partitions,allocate,layoutName,layouts,fert,kinds,sum,group,batch,person,doc,parse,validate,summarize}
 })()
 if(typeof module!=='undefined')module.exports=Relay
