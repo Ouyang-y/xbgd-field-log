@@ -20,11 +20,11 @@ async function collect({issues,skip,prior,root,download,latest,report}){
   const n=item.number
   if(!Number.isSafeInteger(n)||n<1)throw Error('编号无效')
   if(skip.has(n)){report(n,'已排除');continue}
-  const file='issue-'+n+'.json'
-  if(fs.existsSync(path.join(root,file))){report(n,'已入库');continue}
+  if(parse.archived(root,n)){report(n,'已入库');continue}
   let stage='正文或授权校验失败'
   try{
    const doc=parse(item)
+   const file=parse.archiveFile(doc,n)
    stage='重复记录'
    parse.checkRecord(doc,prior)
    stage='图片归档失败'
@@ -67,7 +67,7 @@ async function main(){
   if(git('log','-1','--format=%an:%s',old)!=='github-actions[bot]:data: batch observations')throw Error('汇总分支含手动修改')
  }
  fs.mkdirSync(root,{recursive:true})
- const prior=fs.readdirSync(root).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(root,f))))
+ const prior=parse.previous(root)
  summary('## 实测审核\n\n| Issue | 结果 |\n|---|---|')
  const accepted=await collect({issues,skip,prior,root,
   download:i=>archive(i,temp,fetch,{repo,token:env.GH_TOKEN}),
@@ -81,6 +81,7 @@ async function main(){
  }
  for(const {n,file,doc,images} of accepted){
   const dest=path.join(root,file)
+  fs.mkdirSync(path.dirname(dest),{recursive:true})
   fs.writeFileSync(dest,JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
   git('add','--',dest)
   if(images.length){

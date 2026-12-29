@@ -18,7 +18,7 @@
 
 仅收集正文中 https://github.com/user-attachments/assets/ 后接 UUID 的公开附件链接。忽略代码围栏、评论、外部图床和未粘贴的本机截图。相同链接只取一次。支持 PNG、JPEG、WebP，检查 MIME 和文件头，不做内容识别。每条最多 6 张，每张 8 MiB，超时 20 秒。工作流令牌仅用于 GitHub 原始附件地址和 Issue API。下载受限时尝试匹配正文渲染后的临时图片链接。跳转到图片服务器时不携带令牌，索引仅保存原始链接。识别到的附件无法下载或不符合限制时停止此次发布。原始字节及元数据会保留。
 
-- observations/issue-12.json 存放观测。
+- 详细绘图存入 `observations/mapped/issue-12.json`，快速填报存入 `observations/quick/issue-12.json`。按 JSON 的 format 分流，两个目录和旧根目录共同查重。
 - observations/images/issue-12/01.png 等按出现顺序命名。
 - 同目录 index.json 记录附件地址、文件名与字节数。无图片时不生成此目录。
 

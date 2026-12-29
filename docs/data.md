@@ -4,6 +4,8 @@
 
 两种格式的 records 数组中，每条记录均可选填 uid（UID）与 planet_code（星球码）。两者独立，以字符串保存，保留前导零。网页导出时去除两端空白，留空省略。投稿后公开。
 
+仓库按 format 分目录保存。xbgd-field-log 进入 `observations/mapped/`，xbgd-relay 进入 `observations/quick/`。文件名统一为 `issue-编号.json`，本地导出名称不变。
+
 ## 详细绘图
 
 [示例](../examples/xbgd-field-log-v3.json) · [结构定义](../schema/xbgd-field-log-v3.schema.json)

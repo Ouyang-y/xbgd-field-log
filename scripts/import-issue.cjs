@@ -34,15 +34,33 @@ function checkRecord(doc,prior){
  if(records.some(r=>r.id===id))throw Error('跨日记录已入库')
  row.id=id
 }
-module.exports=parse
+const path=require('node:path')
+const folders={'xbgd-field-log':'mapped','xbgd-relay':'quick'}
+const locations=['',...Object.values(folders)]
+function archiveFile(doc,n){
+ if(!Object.hasOwn(folders,doc.format)||!Number.isSafeInteger(n)||n<1)throw Error('无效的投稿类型或编号')
+ return path.join(folders[doc.format],'issue-'+n+'.json')
+}
+function archived(root,n){
+ return locations.some(dir=>fs.existsSync(path.join(root,dir,'issue-'+n+'.json')))
+}
+function previous(root){
+ return locations.flatMap(dir=>{
+  const folder=path.join(root,dir)
+  if(!fs.existsSync(folder))return []
+  return fs.readdirSync(folder).filter(f=>/^issue-[0-9]+[.]json$/.test(f))
+   .map(f=>JSON.parse(fs.readFileSync(path.join(folder,f),'utf8')))
+ })
+}
+module.exports=Object.assign(parse,{archiveFile,archived,previous})
 module.exports.checkRecord=checkRecord
 if(require.main===module){
  const issue=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH)).issue
  const doc=parse(issue)
  const dir='observations'
- fs.mkdirSync(dir,{recursive:true})
- const name='issue-'+Number(issue.number)+'.json'
- if(fs.existsSync(dir+'/'+name))throw Error('Issue 已入库')
- checkRecord(doc,fs.readdirSync(dir).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(dir+'/'+f))))
+ const name=archiveFile(doc,issue.number)
+ if(archived(dir,issue.number))throw Error('Issue 已入库')
+ checkRecord(doc,previous(dir))
+ fs.mkdirSync(path.join(dir,path.dirname(name)),{recursive:true})
  fs.writeFileSync(dir+'/'+name,JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
 }

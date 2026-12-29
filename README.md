@@ -23,6 +23,12 @@
 
 > 💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 **Unsubscribe（取消订阅）**，不影响数据收录。
 
+## 已收录数据
+
+[详细绘图](observations/mapped/) · [快速填报](observations/quick/) · [实测图片](observations/images/)
+
+两种记录分别按 Issue 编号保存，例如 `issue-12.json` 对应第 12 号投稿。图片保存在 `images/issue-12/`。
+
 ## 可以做什么
 
 | 区域 | 可用操作 |
