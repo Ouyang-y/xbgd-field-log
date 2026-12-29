@@ -130,6 +130,42 @@ function validate(d,submit=false){
  }
  return d
 }
-return {layouts,fert,kinds,sum,group,batch,person,doc,parse,validate}
+function summarize(records,verified=false){
+ const rows=new Map()
+ const empty=name=>({name,groups:0,kings:0,colorful:0,unknown:0})
+ const total=empty('合计')
+ let skipped=0,pending=0
+ function add(name,count,kings,colorful,unknown){
+  if(!rows.has(name))rows.set(name,empty(name))
+  for(const r of [rows.get(name),total]){
+   r.groups+=count;r.kings+=kings;r.colorful+=colorful;r.unknown+=unknown
+  }
+ }
+ const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=100000
+ for(const p of records){
+  if(verified&&p.review)continue
+  for(const b of p.batches){
+   const n=sum(b.groups,'count')
+   if(!b.groups.every(g=>valid(g.count))||!(b.total===0||valid(b.total))||
+      !b.details.every(v=>valid(v.count))||sum(b.details,'count')>b.total||
+      (b.total>n&&b.groups.every(g=>!['未知','其他'].includes(g.layout)))){
+    skipped++;continue
+   }
+   if(p.review)pending++
+   const name=g=>g.custom?.trim()&&['其他','未知'].includes(g.layout)?g.layout+' · '+g.custom.trim():g.layout
+   const types=new Set(b.groups.map(name))
+   if(!b.total){
+    for(const g of b.groups)add(name(g),g.count,0,0,0)
+    continue
+   }
+   const colorful=sum(b.details.filter(v=>v.kind==='炫彩'),'count')
+   const plain=sum(b.details.filter(v=>v.kind==='普通'),'count')
+   add(types.size===1?name(b.groups[0]):'混合阵型（归属未知）',n,b.total,colorful,b.total-colorful-plain)
+  }
+ }
+ const rank=r=>layouts.findIndex(v=>r.name.split(' · ')[0]===v)
+ return {rows:[...rows.values()].sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b))),total,skipped,pending}
+}
+return {layouts,fert,kinds,sum,group,batch,person,doc,parse,validate,summarize}
 })()
 if(typeof module!=='undefined')module.exports=Relay

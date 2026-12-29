@@ -22,6 +22,10 @@ for(const row of records){
  assert.equal(url.searchParams.get('template'),'web.yml')
  assert.deepEqual(parse({body:'### 网页投稿内容\n\n'+url.searchParams.get('submission')+'\n\n### 脱敏截图与补充说明（选填）\n\n_No response_'}),doc)
  assert.deepEqual(parse(long),doc)
+ for(const input of [long.preview,long.body,long.body.split(String.fromCharCode(10)).find(s=>s.startsWith('H4sI')),JSON.stringify(doc)]){
+  assert.deepEqual(await prepare.parseIssueText(input),doc)
+ }
+ await assert.rejects(prepare.parseIssueText(long.body+'\n'+long.body))
  assert.throws(()=>parse({body:long.body+long.body}))
 }
 console.log('submission checks passed')

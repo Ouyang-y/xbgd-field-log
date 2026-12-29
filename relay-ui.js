@@ -34,7 +34,21 @@ function field(parent,title,obj,key,options,number=false,list){
 for(const [id,items] of [['rCrops',crops],['rColors',colors]]){
  const l=node('datalist',$('relay'));l.id=id;for(const v of items)l.append(new Option(v,v))
 }
+function report(){
+ const {rows,total,skipped,pending}=R.summarize(data.records,$('rVerified').checked)
+ const body=$('rRows')
+ body.replaceChildren()
+ for(const r of [...rows,total]){
+  const tr=node('tr',body)
+  const rate=n=>r.groups?(100*n/r.groups).toFixed(2)+'%':'—'
+  const lower=r.unknown?'≥ ':''
+  for(const value of [r.name,r.groups,r.kings,rate(r.kings),lower+r.colorful,lower+rate(r.colorful)])node('td',tr,value)
+ }
+ $('rCoverage').textContent='按整份记录汇总 · '+(pending?'含 '+pending+' 项待核对统计 · ':'')+'未计入 '+skipped+' 项未填或无效统计 · '+total.unknown+' 个果王类型未知'
+}
+$('rVerified').onchange=report
 function update(){
+ report()
  const bs=data.records.flatMap(p=>p.batches)
  const pending=data.records.filter(p=>p.review)
  const known=data.records.filter(p=>!p.review).flatMap(p=>p.batches)
@@ -127,13 +141,38 @@ bind('rAdd',()=>mutate(()=>{
  only=false;$('rOnly').checked=false;data.records.unshift(R.person(n))
 }))
 bind('rClear',()=>{if(confirm('清空所有快速记录和粘贴文本？'))mutate(()=>{data=R.doc(today());$('rRaw').value=''})})
-bind('rLoad',()=>$('rFile').click())
-$('rFile').onchange=async e=>{
- try{
- const incoming=R.validate(JSON.parse(await e.target.files[0].text()))
- if(!data.records.length||confirm('替换当前快速记录？可撤销。'))mutate(()=>{data=incoming;only=false;$('rOnly').checked=false;$('rRaw').value=''})
- }catch(err){alert(err.message)}finally{e.target.value=''}
+function importDocument(doc){
+ const relay=doc?.format==='xbgd-relay'
+ if(!relay&&doc?.format!=='xbgd-field-log')throw Error('不支持此数据格式。')
+ if(!(relay?importRelay(doc):importLayout(doc)))return false
+ show(relay)
+ return true
 }
+$('file').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ try{importDocument(JSON.parse(await file.text()))}
+ catch(err){alert('导入失败：'+err.message)}finally{e.target.value=''}
+}
+function importRelay(doc){
+ const incoming=R.validate(doc)
+ if(data.records.length&&!confirm('用 '+incoming.records.length+' 条记录替换当前快速记录？可撤销。'))return false
+ mutate(()=>{data=incoming;only=false;$('rOnly').checked=false;$('rRaw').value=''})
+ return true
+}
+const modal=$('issueImport')
+bind('pasteIssue',()=>modal.showModal())
+bind('issueCancel',()=>modal.close())
+modal.onclose=()=>{$('issueText').value='';$('issueError').textContent=''}
+bind('issueRead',async()=>{
+ $('issueRead').disabled=true
+ try{
+  const doc=await parseIssueText($('issueText').value)
+  if(!modal.open)return
+  if(importDocument(doc))modal.close()
+ }catch(e){$('issueError').textContent=e.message}
+ finally{$('issueRead').disabled=false}
+})
 function clean(strict){
  const copy=structuredClone(data)
  for(const p of copy.records){

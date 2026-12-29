@@ -38,3 +38,30 @@ async function prepareSubmission(doc,codec,zero=false){
  return {preview,body,url:url.href,long}
 }
 if(typeof module!=='undefined')module.exports=prepareSubmission
+async function parseIssueText(raw){
+ const text=raw.trim().replace(/\r/g,'')
+ const blocks=[...text.matchAll(/^\s*\x60{3}(?:json|xbgd-gzip)?[ \t]*\n([^\x60]*?)^\s*\x60{3}[ \t]*$/gmi)]
+ if(blocks.length>1)throw Error('检测到多个数据块，请一次只粘贴一份。')
+ let data=(blocks[0]?.[1]??text).trim()
+ const packed=data.split('\n').map(s=>s.trim()).filter(s=>/^H4sI[A-Za-z0-9_+/-]+={0,2}$/.test(s))
+ if(packed.length>1)throw Error('检测到多个压缩块，请只保留一份。')
+ if(packed.length){
+  if(typeof DecompressionStream==='undefined')throw Error('当前浏览器无法解压，请使用新版浏览器。')
+  const bytes=Uint8Array.from(atob(packed[0].replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+  const chunks=[]
+  let size=0
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   if((size+=value.length)>4194304){await reader.cancel();throw Error('解压后超过 4 MiB')}
+   chunks.push(value)
+  }
+  data=await new Blob(chunks).text()
+ }else if(!blocks.length){
+  data=data.slice(data.indexOf('{'),data.lastIndexOf('}')+1)
+ }
+ try{return JSON.parse(data)}
+ catch{throw Error('未找到完整的投稿数据。请复制 Issue 正文或其中的 JSON、压缩代码块。')}
+}
+if(typeof module!=='undefined')module.exports.parseIssueText=parseIssueText

@@ -49,6 +49,16 @@ button.on{border-color:#87bf98}
 #help small{line-height:2.25}
 kbd{display:inline-block;white-space:nowrap;font:600 12px/1.55 system-ui,sans-serif;min-width:1.7em;text-align:center;color:#30533e;background:#f6faf7;border:1px solid #c5d7cb;border-bottom-width:2px;border-radius:5px;padding:0 5px;vertical-align:middle}
 .mailTip{flex-basis:100%;display:block;font-size:12px;line-height:1.6}
+body:has(main.drawingFull){overflow:hidden}
+main.drawingFull{display:block;position:fixed;inset:0;z-index:1000;width:100%;height:100%;background:#e9f1eb;padding:0;overflow:hidden}
+.drawingFull>aside,.drawingFull #help,.drawingFull #fieldSummary,
+.drawingFull>div>section:first-child>:not(#view):not(:has(#fullDraw)),
+.drawingFull .row:has(#fullDraw)>:not(#fullDraw){display:none!important}
+.drawingFull>div>section:first-child{margin:0;padding:0;border:0}
+.drawingFull #view{position:absolute;inset:0;width:100%;height:100%;display:flex;margin:0;border-radius:0}
+.drawingFull #grid{flex:none;margin:auto}
+.drawingFull #fullDraw{position:absolute;top:12px;right:18px;z-index:5;background:#fffffff0;box-shadow:0 2px 8px #17392320;opacity:.55}
+.drawingFull #fullDraw:hover,.drawingFull #fullDraw:focus-visible{opacity:1}
 </style>
 <style>
 body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section{display:none!important}
@@ -57,20 +67,37 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 #rCards .attention{border-color:#eabd69}.warning{color:#86570d;background:#fff6df;padding:9px;border-radius:8px}
 .rBatch{background:#f3f8f4;padding:14px;border-radius:12px;margin:12px 0}.original{overflow-wrap:anywhere;color:#597360;margin:6px 0}
 #rTools{position:sticky;top:0;z-index:3;box-shadow:0 4px 15px #1848250b}
+#rReport th,#rReport td{text-align:right;padding:9px 12px;font-variant-numeric:tabular-nums}
+#rReport tr>:first-child{text-align:left}
+#rReport tbody tr:last-child td{background:#e5f5e9;font-weight:700;color:#205638}
+#rReport th{background:#f2f8f3}
 #rSummary{width:100%}#relay .balance{min-width:110px}#flowerBox label{padding:4px;border-radius:7px;min-width:55px}
 #flowerBox input,#rOnly{width:auto}#rDownload{background:#246744;color:white}
 @media(max-width:700px){#rTools{position:static}}
 </style>
-<nav><button id="mTab" class="on">详细绘图</button><button id="rTab">快速记录</button></nav>
+<nav><button id="mTab" class="on">详细绘图</button><button id="rTab">快速记录</button><button id="pasteIssue" style="margin-left:auto">粘贴 Issue 导入</button><button id="import">.json导入</button><input type="file" hidden id="file" accept=".json"></nav>
+<dialog id="issueImport" style="width:min(640px,94vw);border:1px solid #bad6c3;border-radius:16px;color:inherit">
+<h2>从 Issue 导入实测</h2>
+<p>请粘贴一份 Issue 正文或其中的代码块。支持 JSON 和 xbgd-gzip，自动识别详细绘图或快速记录。仅在本机解析，不下载附件。</p>
+<textarea id="issueText" autofocus aria-label="Issue 正文" placeholder="在此粘贴 Issue 正文…" style="width:100%;height:32vh;border:1px solid #bad6c3;border-radius:8px;padding:10px" spellcheck="false"></textarea>
+<p id="issueError" role="alert" style="color:#a33737"></p>
+<div class="row"><button id="issueCancel">取消</button><button class="primary" id="issueRead">识别并导入</button></div>
+</dialog>
 <div id="relay">
-<section><div class="row"><h1 class="grow">🌱 果王快速记录</h1><button id="rClear">清空</button><button id="rLoad">导入接龙 JSON</button><input type="file" hidden id="rFile" accept=".json"></div>
+<section><div class="row"><h1 class="grow">🌱 果王快速记录</h1><button id="rClear">清空</button></div>
 <div id="rInfo" class="row"></div>
 <textarea id="rRaw" placeholder="粘贴接龙原文，每条一行。例如&#10;1.18组2+1 0果王&#10;2.薄荷 12组2+1 1果王 7组T 1果王"></textarea>
 <div class="row"><button class="primary" id="rParse">识别并预览</button><small>请核对结算日期、昵称和识别结果。原文仅供本地校对，导出不含原文。</small></div>
 <details><summary>填写与布局说明</summary>同一个总数对应多种布局时添加条件，分别计数时添加独立统计。果王总数包含明细，剩余数量视为类型未知。空白不等于零。<br>每组含一丰硕、一奇异。2+1 另有一株当日结果苗和一格不可种地，2+2 有两株当日结果苗。间熟与 T 型各有一株当日、一株次日，轮作归 T 型。异种 2+1 的当日苗不同种，独立实验记录。</details></section>
 <nav id="rTools"><b id="rSummary"></b><button id="rAdd">＋ 记录者</button><button id="rUndo">撤销</button><button id="rRedo">重做</button><label><input type="checkbox" id="rOnly"> 仅待核对</label><button id="rDownload">下载 JSON</button><button id="rSubmit">提交 GitHub ↗</button><small class="mailTip">💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 <strong>Unsubscribe（取消订阅）</strong>，不影响数据收录。</small></nav>
+<section id="rReport">
+<div class="row"><h2 class="grow">阵型汇总</h2><label style="flex:none"><input type="checkbox" style="width:auto" id="rVerified"> 排除待核对记录</label></div>
+<div style="overflow-x:auto"><table style="width:100%;white-space:nowrap"><thead><tr><th>阵型</th><th>组数</th><th>果王数</th><th>出果王率</th><th>炫彩果王数</th><th>炫彩果王率</th></tr></thead><tbody id="rRows"></tbody></table></div>
+<p id="rCoverage" role="status"></p>
+<small>果王数含炫彩。两项产率均按组数计算。≥ 表示部分果王类型未知，只能确定炫彩下限。混合阵型共用产出时单列，合计为零时分回各阵型。</small>
+</section>
 <div id="rCards"></div></div>
-<header><h1>🌱 农田实测记录</h1><small class="grow" id="save">种植实测 · 本地存储</small><select style="width:220px" id="list"></select><button id="new">新记录</button><button id="copy">沿用布局</button><button id="remove">删除记录</button><button id="import">导入</button><input type=file hidden id="file" accept=".json"><button class="primary" id="export">导出全部 JSON</button><button class="primary" id="submitRecord">提交当前实测 ↗</button><small class="mailTip">💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 <strong>Unsubscribe（取消订阅）</strong>，不影响数据收录。</small></header>
+<header><h1>🌱 农田实测记录</h1><small class="grow" id="save">种植实测 · 本地存储</small><select style="width:220px" id="list"></select><button id="new">新记录</button><button id="copy">沿用布局</button><button id="remove">删除记录</button><button class="primary" id="export">导出全部 JSON</button><button class="primary" id="submitRecord">提交当前实测 ↗</button><small class="mailTip">💡 提交后如不希望收到后续审核邮件，可点击 Issue 页面右侧的 <strong>Unsubscribe（取消订阅）</strong>，不影响数据收录。</small></header>
 <dialog id="review">
 <h2>提交到 GitHub · 仅当前地块</h2>
 <p id="scopeText"></p>
@@ -86,7 +113,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <div id="fertHint" role="status"></div><button id="fillFert" hidden>只补填未知植株</button></fieldset><button id="apply">仅刷条件</button><p>落笔时写入条件，💧 表示好友已浇水。</p></section></aside>
 <div><section><div class="row"><button id="layout">种植布局</button><button id="out">产出落点</button><span class="grow"></span><span class="row" style="margin-right:18px"><button id="openLand">全设可种地</button><button id="closedLand">全设不可种地</button></span><button id="undo">撤销</button><button id="redo">重做</button><button id="clear">清空本层</button></div><div class="row" style="margin:10px 0"><button id="pen">画笔 B</button><button id="rub">擦除 E</button><button id="pick">框选 S</button><button id="dup">复制</button><button id="paste">粘贴</button><button id="drop">清除选中</button><button id="cancel">取消</button></div>
 <label><input type="checkbox" id="hint" style="width:auto" checked> 标出 2×2 内同时含奇异和丰硕的区域 <span id="pairs"></span></label>
-<div class="row"><label>行<input id="rows" type=number min=1 max=60></label><label>列<input id="cols" type=number min=1 max=60></label><button id="resize">调整</button><span class="grow"></span><button id="minus">−</button><button id="scale">100%</button><button id="plus">＋</button><button id="fit">适应</button></div><div class="row" id="bar"><span id="brush"></span></div>
+<div class="row"><label>行<input id="rows" type=number min=1 max=60></label><label>列<input id="cols" type=number min=1 max=60></label><button id="resize">调整</button><span class="grow"></span><button id="minus">−</button><button id="scale">100%</button><button id="plus">＋</button><button id="fit">适应</button><button id="fullDraw" aria-pressed="false">⛶ 页内全屏</button></div><div class="row" id="bar"><span id="brush"></span></div>
 <div id="view"><div id="grid"></div></div><div id="msg"></div><div id="sum"></div><div id="fertTotals"></div></section>
 <section id="help"><h2>操作说明</h2><small><kbd>左键</kbd>拖绘 · <kbd>E</kbd> <kbd>左键</kbd>擦除 · <kbd>B</kbd> 画笔 · <kbd>S</kbd> 框选 · <kbd>Ctrl</kbd> 点选/追加框选 · <kbd>Ctrl</kbd>+<kbd>C</kbd> 复制 · <kbd>Ctrl</kbd>+<kbd>V</kbd> 后单击左上格粘贴 · <kbd>Delete</kbd> 清除 · <kbd>Esc</kbd> 退出 · <kbd>右键</kbd>也可擦除 · <kbd>Shift</kbd> 拖动矩形填充 · <kbd>中键</kbd>拖动画布 · <kbd>Ctrl</kbd> + <kbd>滚轮</kbd>缩放 · <kbd>Ctrl</kbd> + <kbd>Z</kbd> 撤销 · <kbd>Ctrl</kbd> + <kbd>Y</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> 重做 · <kbd>Alt</kbd> + 点击吸取植株条件 · <kbd>Z</kbd> 普通 / <kbd>X</kbd> 奇异 / <kbd>C</kbd> 丰硕 · 产出层 <kbd>Z</kbd> 普通 / <kbd>X</kbd> 丰硕 / <kbd>C</kbd> 奇异 · <kbd>−</kbd> / <kbd>＋</kbd> 调整画笔数量 · <kbd>1–6</kbd> 切换产出画笔</small></section>
 <section id="fieldSummary"><div class="row"><h2 class="grow">实测汇总</h2><select style="width:auto" id="scope"><option>当前记录</option><option>同账号同地块</option><option>同账号</option><option>全部记录</option></select><select style="width:auto" id="by"><option>作物</option><option>好友浇水</option><option>肥料</option><option>成熟天数</option><option>周围八格作物数</option><option>种植时品相</option></select></div><div id="tags"></div><div id="stats"></div><small>数量按实际收获份数合计，果王每个只计一次。归属不明或条件混合的结果单列。未标注不视为零产出。</small></section></div>
@@ -427,9 +454,36 @@ g.onpointerup=e=>{if(drag?.select){rectSelect(...point(e));drag=null;return}if(d
 for(let i=Math.max(1,Math.min(y,drag.y));i<=Math.min(d.rows,Math.max(y,drag.y));i++)for(let j=Math.max(1,Math.min(x,drag.x));j<=Math.min(d.cols,Math.max(x,drag.x));j++)draw(i,j)}
 drag=null;render()}
 g.onlostpointercapture=()=>drag=null
-function zoom(n){size=Math.max(20,Math.min(96,Math.round(n)));render()}
+const workspace=document.querySelector('main')
+let beforeFull=null
+function fullLayout(active){
+ if(active===workspace.classList.contains('drawingFull'))return
+ if(active)beforeFull={size,left:view.scrollLeft,top:view.scrollTop}
+ workspace.classList.toggle('drawingFull',active)
+ $('fullDraw').textContent=active?'退出全屏':'⛶ 页内全屏'
+ $('fullDraw').setAttribute('aria-pressed',String(active))
+ $('fullDraw').blur()
+ if(active){
+  size=Math.max(8,Math.floor(Math.min(view.clientWidth/d.cols,view.clientHeight/d.rows)))
+  render()
+  view.scrollTo(0,0)
+ }else if(beforeFull){
+  size=beforeFull.size
+  render()
+  view.scrollTo(beforeFull.left,beforeFull.top)
+  beforeFull=null
+ }
+}
+bind('fullDraw',()=>fullLayout(!workspace.classList.contains('drawingFull')))
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&workspace.classList.contains('drawingFull')){
+  e.stopImmediatePropagation()
+  fullLayout(false)
+ }
+},true)
+function zoom(n){size=beforeFull?Math.max(8,Math.min(Math.max(192,size),Math.round(n))):Math.max(20,Math.min(96,Math.round(n)));render()}
 bind('minus',()=>zoom(size-6));bind('plus',()=>zoom(size+6));bind('scale',()=>zoom(48));bind('fit',()=>zoom(Math.min(view.clientWidth/d.cols,view.clientHeight/d.rows)))
-view.onwheel=e=>{if(e.ctrlKey){e.preventDefault();zoom(size-Math.sign(e.deltaY)*4)}}
+view.onwheel=e=>{if(e.ctrlKey||beforeFull){e.preventDefault();zoom(size-Math.sign(e.deltaY)*4)}}
 bind('resize',()=>{let y=+$('rows').value,x=+$('cols').value;if(![y,x].every(n=>Number.isInteger(n)&&n>=1&&n<=60))return alert('范围为 1–60')
 if([...Object.keys(d.land),...Object.keys(cover)].some(k=>{let [a,b]=k.split(',');return a>y||b>x}))return alert('请先擦除范围外的内容');resetTools();historyPush();d.rows=y;d.cols=x;render()})
 bind('clear',()=>{if(!layer&&Object.keys(d.result).length)return alert('请先清空产出层');if(confirm('清空当前层？')){historyPush();d[layer?'result':'land']={};render()}})
@@ -494,9 +548,8 @@ bind('export',()=>{
  }catch(e){alert('导出失败：'+e.message)}
 })
 bind('import',()=>$('file').click())
-$('file').onchange=async()=>{
- try{
-  const incoming=formatV3.read(JSON.parse(await $('file').files[0].text()))
+function importLayout(doc){
+  const incoming=formatV3.read(doc)
   const existing=new Map(db.map(a=>[a.id,a]))
   const add=[]
   for(const item of incoming){
@@ -509,13 +562,11 @@ $('file').onchange=async()=>{
   if(confirm('追加 '+add.length+' 条，跳过 '+(incoming.length-add.length)+' 条重复记录？')){
     formatV3.write(db.concat(add))
     const start=db.length
-    db.push(...add);select(start)
+    db.push(...add);select(start);return true
   }
- }catch(e){alert('导入失败：'+e.message)}
- finally{$('file').value=''}
 }
 document.onkeydown=e=>{if(document.body.classList.contains('relayMode'))return;if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase()
-if($('review').open)return
+if($('review').open||$('issueImport').open)return
 if(layer&&!drag&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
  if('zxc'.split('').includes(k)){
   e.preventDefault();$('results').children[{z:1,x:2,c:3}[k]].click();return
