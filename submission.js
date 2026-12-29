@@ -1,12 +1,18 @@
+function observationLabel(doc){
+ const row=doc.records[0]
+ const date=doc.format==='xbgd-relay'?doc.date:row.settlement_date
+ const name=Array.from(row.account.replace(/[\p{Cc}\p{Cf}]+/gu,' ').trim().replace(/@/g,'＠')).slice(0,60).join('')
+ return date+' '+(name||'匿名')+(doc.records.length>1?' 等（共 '+doc.records.length+' 条）':'')
+}
 async function prepareSubmission(doc,codec,zero=false){
- let confirmed=false,date
+ let confirmed=false
  if(doc.format==='xbgd-relay'){
   const relay=typeof module==='undefined'?Relay:require('./relay.js')
   relay.validate(doc,true)
-  date=doc.date
+
  }else{
  const record=doc.records[0]
- date=record.settlement_date
+
  if(doc.records.length!==1||!record.account.trim()||!record.plot.trim()||!record.settlement_date)
   throw Error('请填写账号代号、地块与结算日期')
  const h=record.harvest
@@ -20,7 +26,7 @@ async function prepareSubmission(doc,codec,zero=false){
  const preview=['已确认本人有权公开这条实测记录。',confirmed?'已确认本期零产出。':'',fence+'json',json,fence,'','补充说明或已脱敏截图（可选）'].join('\n')
  const url=new URL('https://github.com/Ouyang-y/xbgd-field-log/issues/new')
  url.searchParams.set('template','web.yml')
- url.searchParams.set('title','[农田实测] '+date)
+ url.searchParams.set('title','[农田实测] '+observationLabel(doc))
  let body=preview
  url.searchParams.set('submission',body)
  if(url.href.length>6500&&typeof CompressionStream!=='undefined'){
@@ -65,3 +71,5 @@ async function parseIssueText(raw){
  catch{throw Error('未找到完整的投稿数据。请复制 Issue 正文或其中的 JSON、压缩代码块。')}
 }
 if(typeof module!=='undefined')module.exports.parseIssueText=parseIssueText
+
+if(typeof module!=='undefined')module.exports.observationLabel=observationLabel

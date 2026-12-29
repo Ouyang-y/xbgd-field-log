@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       exclude:
-        description: '暂不收录的 Issue 编号（选填，逗号分隔）'
+        description: '通过校验即评论 PR 并自动合并。需排除的 Issue 编号（逗号分隔）'
         required: false
         type: string
 permissions:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: 检查全部开放投稿并更新汇总 PR
+      - name: 逐条创建 PR、发布 PR 汇总评论并自动 Squash 合并
         env:
           GH_TOKEN: ${{ github.token }}
           EXCLUDE: ${{ inputs.exclude }}

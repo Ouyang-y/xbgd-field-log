@@ -14,6 +14,7 @@ async function test(){
 for(const row of records){
  const doc={format:'xbgd-field-log',version:3,records:[structuredClone(row)]}
  const result=await prepare(doc,codec)
+ assert.equal(new URL(result.url).searchParams.get('title'),'[农田实测] '+row.settlement_date+' '+row.account)
  assert.deepEqual(parse(result),doc)
  doc.records[0].note='长文本'.repeat(900)
  const long=await prepare(doc,codec)

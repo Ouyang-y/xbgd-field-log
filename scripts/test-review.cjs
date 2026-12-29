@@ -24,6 +24,12 @@ async function test(){
  issues[1].pull_request={}
  issues[2].title='反馈'
  issues[3].body='bad'
+ const result=require('./issue-summary.cjs')
+ const mapped=require('../examples/xbgd-field-log-v3.json')
+ assert(result({doc:mapped,n:1,images:[]}).text.includes('炫彩果王'))
+ assert(result({doc:example,n:3,images:[]}).text.includes('混合阵型'))
+ const multi={...example,records:[example.records[0],example.records[0]]}
+ assert(new URL((await prepare(multi)).url).searchParams.get('title').includes('ext-001 等（共 2 条）'))
  const results=[]
  const items=await collect({issues,root:'unused',skip:excluded('#5，10'),prior:[],
   latest:async n=>issues[n-1],download:async i=>{if(i.number===6)throw Error('image');return []},
@@ -32,6 +38,23 @@ async function test(){
  assert.deepEqual(results.map(r=>r[0]),[4,5,6,7,8])
  assert.equal(results.at(-1)[1],'重复记录')
  assert.throws(()=>excluded('abc'))
+ const work=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'review-commits-'))
+ const cwd=process.cwd()
+ try{
+  const {makeCommit}=require('./review-issues.cjs')
+  const git=(...args)=>require('node:child_process').execFileSync('git',args,{encoding:'utf8'}).trim()
+  process.chdir(work)
+  git('init','-q')
+  git('config','user.name','test')
+  git('config','user.email','test@example.org')
+  git('commit','--allow-empty','-qm','base')
+  const base=git('rev-parse','HEAD')
+  for(const [n,doc] of [[3,example],[5,mapped]]){
+   const file=store.archiveFile(doc,n)
+   const sha=makeCommit({n,doc,file,images:[]},work,'test',base)
+   assert.equal(git('diff','--name-only',base,sha),'observations/'+file.replaceAll('\\','/'))
+  }
+ }finally{process.chdir(cwd);fs.rmSync(work,{recursive:true,force:true})}
  console.log('batch checks passed')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

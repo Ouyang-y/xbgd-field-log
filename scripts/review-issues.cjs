@@ -32,7 +32,7 @@ async function collect({issues,skip,prior,root,download,latest,report}){
    stage='读取最新正文失败'
    const current=await latest(n)
    if(!eligible(current)||current.body!==item.body){report(n,'已关闭或正文发生变化');continue}
-   accepted.push({n,file,doc,images})
+   accepted.push({n,file,doc,images,body:item.body})
    prior.push(doc)
    report(n,'通过，'+doc.records.length+' 条记录，'+images.length+' 张图片')
   }catch(e){
@@ -41,64 +41,102 @@ async function collect({issues,skip,prior,root,download,latest,report}){
  }
  return accepted
 }
-module.exports={collect,excluded}
+const result=require('./issue-summary.cjs')
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+const get=route=>JSON.parse(gh('api',api(route)))
+function send(method,route,data){
+ return JSON.parse(execFileSync('gh',['api','-X',method,api(route),'--input','-'],{input:JSON.stringify(data),encoding:'utf8'}))
+}
+const latest=n=>get('issues/'+n)
+const summary=line=>fs.appendFileSync(env.GITHUB_STEP_SUMMARY,line+'\n')
+function assertCurrent(item){
+ const current=latest(item.n)
+ if(!eligible(current)||current.body!==item.body)throw Error('投稿已变化')
+}
+// GitHub exposes PR conversation comments through the issue comments API.
+function commentOnPR(pr,text){
+ const n=pr.number
+ const marker='<!-- xbgd-observation-summary -->'
+ const old=list('issues/'+n+'/comments?per_page=100').find(c=>c.user.login==='github-actions[bot]'&&c.body.startsWith(marker))
+ const body=marker+'\n'+text
+ if(old?.body===body)return
+ if(old)send('PATCH','issues/comments/'+old.id,{body})
+ else send('POST','issues/'+n+'/comments',{body})
+}
+function makeCommit(item,temp,title,base){
+ const {file,n,images,doc}=item
+ const dest=path.join('observations',file)
+ git('read-tree',base)
+ fs.mkdirSync(path.dirname(dest),{recursive:true})
+ fs.writeFileSync(dest,JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
+ git('add','--',dest)
+ if(images.length){
+  const dir=path.join('observations','images','issue-'+n)
+  if(fs.existsSync(dir))throw Error('已有同编号图片')
+  fs.cpSync(path.join(temp,'issue-'+n),dir,{recursive:true,errorOnExist:true,force:false})
+  git('add','--',dir)
+ }
+ return git('commit-tree',git('write-tree'),'-p',base,'-m',title)
+}
 async function main(){
  const root='observations',repo=env.GITHUB_REPOSITORY
- const summary=line=>fs.appendFileSync(env.GITHUB_STEP_SUMMARY,line+'\n')
  const temp=fs.mkdtempSync(path.join(env.RUNNER_TEMP,'review-'))
- const branch='bot/observations-batch'
  const issues=list('issues?state=open&per_page=100&sort=created&direction=asc')
  const skip=excluded(env.EXCLUDE)
  const pulls=list('pulls?state=open&per_page=100&base=main')
- const existing=pulls.find(p=>p.head.repo?.full_name===repo&&p.head.ref===branch)
- if(existing&&existing.user.login!=='github-actions[bot]')throw Error('汇总分支存在非机器人 PR')
- for(const pr of pulls){
-  const match=pr.head.ref.match(/^bot\/observation-(\d+)$/)
-  if(match&&pr.head.repo?.full_name===repo){
-   skip.add(+match[1])
-   summary('旧版独立 PR #'+pr.number+' 已覆盖 Issue #'+match[1]+'，请单独处理或关闭旧 PR 后重跑。')
-  }
- }
- const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
- const ref='refs/heads/'+branch
- const old=git('ls-remote','origin',ref).split(/\s/)[0]
- if(old){
-  git('fetch','origin',ref)
-  if(git('log','-1','--format=%an:%s',old)!=='github-actions[bot]:data: batch observations')throw Error('汇总分支含手动修改')
- }
+ if(pulls.some(p=>p.head.repo?.full_name===repo&&p.head.ref==='bot/observations-batch'))throw Error('请先处理旧汇总 PR，避免重复收录')
  fs.mkdirSync(root,{recursive:true})
- const prior=parse.previous(root)
- summary('## 实测审核\n\n| Issue | 结果 |\n|---|---|')
- const accepted=await collect({issues,skip,prior,root,
+ summary('## 实测审核\n\n| Issue | 校验结果 |\n|---|---|')
+ const accepted=await collect({issues,skip,prior:parse.previous(root),root,
   download:i=>archive(i,temp,fetch,{repo,token:env.GH_TOKEN}),
-  latest:n=>JSON.parse(gh('api',api('issues/'+n))),
-  report:(n,msg)=>summary('| [#'+n+']('+env.GITHUB_SERVER_URL+'/'+repo+'/issues/'+n+') | '+msg+' |')
+  latest,report:(n,msg)=>summary('| [#'+n+']('+env.GITHUB_SERVER_URL+'/'+repo+'/issues/'+n+') | '+msg+' |')
  })
  summary('\n通过 '+accepted.length+' 份投稿。')
- if(!accepted.length){
-  if(existing){summary('没有符合条件的投稿，请勿合并旧汇总 PR。');throw Error('旧汇总 PR 已过期')}
-  return
- }
- for(const {n,file,doc,images} of accepted){
-  const dest=path.join(root,file)
-  fs.mkdirSync(path.dirname(dest),{recursive:true})
-  fs.writeFileSync(dest,JSON.stringify(doc,null,2)+'\n',{flag:'wx'})
-  git('add','--',dest)
-  if(images.length){
-   const dir=path.join(root,'images','issue-'+n)
-   fs.cpSync(path.join(temp,'issue-'+n),dir,{recursive:true,force:false,errorOnExist:true})
-   git('add','--',dir)
-  }
- }
- const title='批量收录实测（'+accepted.length+' 份）'
- const body='请核对本批 JSON、图片和原始 Issue 后再合并。\n\n'+accepted.map(({n})=>'Closes #'+n).join('\n\n')
  git('config','user.name','github-actions[bot]')
  git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
- git('commit','-m','data: batch observations')
- if(git('ls-remote','origin','refs/heads/main').split(/\s/)[0]!==env.GITHUB_SHA)throw Error('main 已变化，请重新运行')
- git('push','--force-with-lease='+ref+':'+old,'origin','HEAD:'+ref)
- const result=existing?gh('api','-X','PATCH',api('pulls/'+existing.number),'-f','title='+title,'-f','body='+body,'--jq','.html_url'):
-  gh('pr','create','--base','main','--head',branch,'--title',title,'--body',body)
- summary('[打开汇总 PR]('+result+')')
+ const base=git('rev-parse','HEAD')
+ let expected=base,merged=0
+ for(const item of accepted){
+  const {n}=item
+  const branch='bot/observation-'+n,ref='refs/heads/'+branch
+  let stage='生成汇总'
+  try{
+   const {title,text,totals}=result(item)
+   const body='Closes #'+n
+   stage='确认分支及投稿'
+   assertCurrent(item)
+   if(get('git/ref/heads/main').object.sha!==expected)throw Error('main 已变化，请重新运行')
+   const existing=pulls.find(p=>p.head.repo?.full_name===repo&&p.head.ref===branch)
+   const old=git('ls-remote','origin',ref).split(/\s/)[0]
+   if(existing&&(existing.user.login!=='github-actions[bot]'||existing.draft||existing.head.sha!==old))throw Error('分支已修改')
+   if(old&&!existing)throw Error('存在未关联 PR 的同名分支')
+   if(old&&get('commits/'+old).author?.login!=='github-actions[bot]')throw Error('分支包含人工提交')
+   stage='生成独立 PR'
+   const sha=makeCommit(item,temp,title,base)
+   git('push','--force-with-lease='+ref+':'+old,'origin',sha+':'+ref)
+   const pr=existing?send('PATCH','pulls/'+existing.number,{title,body}):send('POST','pulls',{title,body,base:'main',head:branch})
+   stage='核对 PR 并 Squash 合并'
+   const current=get('pulls/'+pr.number)
+   if(current.state!=='open'||current.draft||current.base.ref!=='main'||current.head.sha!==sha||current.head.repo?.full_name!==repo||current.user.login!=='github-actions[bot]')throw Error('PR 状态异常')
+   assertCurrent(item)
+   if(get('git/ref/heads/main').object.sha!==expected)throw Error('main 已变化')
+   stage='发布 PR 汇总评论'
+   commentOnPR(current,text)
+   stage='Squash 合并'
+   assertCurrent(item)
+   const merge=send('PUT','pulls/'+pr.number+'/merge',{sha,merge_method:'squash',commit_title:title+' · PR #'+pr.number,commit_message:text+'\n\nCloses #'+n})
+   if(!merge.merged)throw Error('未合并')
+   expected=merge.sha
+   merged++
+   summary('\n- Issue #'+n+' · [PR #'+pr.number+']('+pr.html_url+') 已合并 · '+totals)
+
+  }catch(e){
+   summary('\n- Issue #'+n+'：'+stage+'失败，请查看日志。')
+   console.error('Issue #'+n+' '+stage+'失败',e.status||e.message.slice(0,100))
+   process.exitCode=1
+  }
+ }
+ summary('\n共合并 '+merged+' 份。')
 }
+module.exports={collect,excluded,makeCommit}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
