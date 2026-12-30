@@ -12,6 +12,14 @@ function compactFormat(base){
  const fields={...props,layout:{...props.layout,properties:{...layout,blocked:{type:'array',items:nums,minItems:0,maxItems:3600},
  flowers:defs({properties:{color:{enum:['未知','绿','红','紫','蓝','黄']}}}),plants:defs(layout.plants.items)}},
  harvest:{...props.harvest,properties:{...harvest,placements:defs(harvest.placements.items)}}}
+ const plant=fields.layout.properties.plants.items
+ plant.required=plant.required.filter(k=>!['mature','fertilizer','mature_quantity'].includes(k))
+ plant.dependentSchemas={mature_quantity:{required:['mature'],properties:{mature:{const:true}}}}
+ plant.oneOf=[
+  {required:['fertilizer'],not:{required:['mature']}},
+  {required:['mature','fertilizer'],properties:{mature:{const:false},grade:{const:'normal'}}},
+  {required:['mature'],properties:{mature:{const:true}},not:{required:['fertilizer']}}
+ ]
  const schema={...base.schema,properties:{...base.schema.properties,version:{enum:[3]},records:{...base.schema.properties.records,items:{...record,properties:fields}}}}
  function pack(doc,rows){
   doc.version=3

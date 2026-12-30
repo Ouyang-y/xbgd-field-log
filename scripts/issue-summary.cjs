@@ -24,11 +24,12 @@ function result({n,doc,images}){
   const {layout:l,harvest:h}=doc.records[0]
   const count=(items,key,value)=>items.reduce((a,v)=>a+(!key||v[key]===value?v.at.length*(v.quantity??1):0),0)
   const plants=count(l.plants)
+  const growing=l.plants.filter(p=>p.grade==='normal'&&!p.mature)
   const kinds={small:'瘦小',normal:'普通',abundant:'丰硕',unusual:'奇异',king:'普通果王',colorful_king:'炫彩果王'}
   const qty=k=>count(h.placements,'kind',k)
   totals=plants+' 株，果王 '+(qty('king')+qty('colorful_king'))+'，炫彩 '+qty('colorful_king')
-  lines.push('种植 '+plants+' 株 · 花 '+count(l.flowers)+' 株 · 收获 '+count(h.placements)+' 份（果王合计 '+(qty('king')+qty('colorful_king'))+' 个）','',
-   '施肥：'+[['quality','精品提质肥'],['yield','硕果累累肥'],['growth','速生促根肥'],['none','未施肥'],[null,'未知']].map(([k,v])=>v+' '+count(l.plants,'fertilizer',k)).join(' · '),'',
+  lines.push('种植 '+plants+' 株 · 已熟 '+(plants-count(growing))+' 株 · 花 '+count(l.flowers)+' 株 · 收获 '+count(h.placements)+' 份（果王合计 '+(qty('king')+qty('colorful_king'))+' 个）','',
+   '施肥：'+[['quality','精品提质肥'],['yield','硕果累累肥'],['growth','速生促根肥'],['none','未施肥'],[null,'未知']].map(([k,v])=>v+' '+count(growing,'fertilizer',k)).join(' · '),'',
    '| '+Object.values(kinds).join(' | ')+' |','|---:|---:|---:|---:|---:|---:|','| '+Object.keys(kinds).map(qty).join(' | ')+' |','','按已标注落点统计，未标注植株不推定为零产出。')
  }
  lines.push('','记录 '+doc.records.length+' 条 · 附图 '+images.length+' 张')

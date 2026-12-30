@@ -190,6 +190,17 @@
                         "growth"
                       ]
                     },
+                    "mature": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    },
+                    "mature_quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
                     "at": {
                       "type": "array",
                       "items": {
@@ -208,8 +219,60 @@
                     "grade",
                     "friend_watered",
                     "maturity_days",
-                    "fertilizer",
                     "at"
+                  ],
+                  "dependentSchemas": {
+                    "mature_quantity": {
+                      "required": [
+                        "mature"
+                      ],
+                      "properties": {
+                        "mature": {
+                          "const": true
+                        }
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "fertilizer"
+                      ],
+                      "not": {
+                        "required": [
+                          "mature"
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "mature",
+                        "fertilizer"
+                      ],
+                      "properties": {
+                        "mature": {
+                          "const": false
+                        },
+                        "grade": {
+                          "const": "normal"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "mature"
+                      ],
+                      "properties": {
+                        "mature": {
+                          "const": true
+                        }
+                      },
+                      "not": {
+                        "required": [
+                          "fertilizer"
+                        ]
+                      }
+                    }
                   ]
                 }
               }

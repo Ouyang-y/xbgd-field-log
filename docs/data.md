@@ -21,7 +21,9 @@ layout 中 rows 和 cols 范围均为 1–60。按行从左上角 1 开始编号
 | layout.plants | 同属性植株共用一条，at 为全部位置。crop 使用图鉴 ID，自定义时为 custom 并填写 custom_name |
 | grade | normal、abundant、unusual |
 | friend_watered / maturity_days | 布尔值和正整数，未知填 null |
-| fertilizer | none、quality、yield、growth，未知为 null |
+| mature | 当前是否已熟。普通默认 false，奇异和丰硕固定 true。字段缺省时按品相推定 |
+| mature_quantity | 已熟植株每株的数量，正整数，缺省为 1。未熟时省略，不计入本期收获 |
+| fertilizer | 仅未熟植株填写 none、quality、yield、growth，未知为 null。已熟时省略此字段，施肥统计只包含未熟植株 |
 | harvest.placements | 按 kind、quantity、king_crop、color 分组，at 为落点数组。quantity 表示每个位置的数量 |
 
 产出 kind 支持 small、normal、abundant、unusual、king、colorful_king。只有普通和奇异能填写大于 1 的数量。果王使用左上角位置并占 2×2 格，须填写 king_crop，炫彩还需选择对应作物色名。空落点不代表零，整期零产出需另行确认。

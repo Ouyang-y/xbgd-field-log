@@ -11,6 +11,7 @@ const record={
  result:{'1,1':{kind:7,qty:1,owner:'番茄',variant:'紫霓'},'3,2':{kind:2,qty:3}}
 }
 record.land['4,5'].flower='紫'
+record.land['2,1']={...record.land['1,1'],grade:'普通',mature:true,matureQty:3}
 const doc=codec.write([record])
 assert.deepEqual(codec.write(codec.read(doc)),doc)
 assert.equal(codec.read(doc)[0].land['4,5'].flower,'紫')
@@ -19,8 +20,19 @@ assert.equal(doc.records[0].planet_code,'DEMO1234')
 const empty=codec.write([{...record,uid:' ',planet_code:''}])
 assert(!('uid' in empty.records[0]||'planet_code' in empty.records[0]))
 assert.deepEqual(codec.write(codec.read(empty)),empty)
+const planted=doc.records[0].layout.plants
+assert.equal(planted.filter(p=>p.mature).length,3)
+assert(planted.filter(p=>p.mature).every(p=>!Object.hasOwn(p,'fertilizer')))
+assert.equal(codec.read(doc)[0].land['2,1'].mature,true)
+assert.equal(codec.read(doc)[0].land['2,1'].matureQty,3)
+assert.equal(codec.read(doc)[0].land['3,2'].matureQty,undefined)
+assert.equal(codec.read(doc)[0].land['3,2'].mature,false)
 for(const mutate of [
+ d=>d.records[0].layout.plants[0].fertilizer='quality',
+ d=>d.records[0].layout.plants[0].mature=false,
  d=>d.records[0].uid=123,d=>d.records[0].planet_code=null,
+ d=>d.records[0].layout.plants[0].mature_quantity=0,
+ d=>d.records[0].layout.plants.find(p=>!p.mature).mature_quantity=2,
  d=>d.version=1,d=>d.records.push(d.records[0]),
  d=>d.records[0].settlement_date='2026-02-31',
  d=>d.records[0].layout.blocked.push(1),

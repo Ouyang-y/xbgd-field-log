@@ -33,7 +33,8 @@
             "grade": "unusual",
             "friend_watered": false,
             "maturity_days": 2,
-            "fertilizer": "quality",
+            "mature": true,
+            "mature_quantity": 1,
             "at": [
               1
             ]
@@ -44,9 +45,22 @@
             "grade": "abundant",
             "friend_watered": true,
             "maturity_days": 2,
-            "fertilizer": "none",
+            "mature": true,
+            "mature_quantity": 1,
             "at": [
               2
+            ]
+          },
+          {
+            "crop": "tomato",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 2,
+            "mature": true,
+            "mature_quantity": 3,
+            "at": [
+              6
             ]
           },
           {
@@ -55,6 +69,7 @@
             "grade": "normal",
             "friend_watered": null,
             "maturity_days": null,
+            "mature": false,
             "fertilizer": null,
             "at": [
               12
