@@ -5,7 +5,7 @@ function observationLabel(doc){
  return date+' '+(name||'匿名')+(doc.records.length>1?' 等（共 '+doc.records.length+' 条）':'')
 }
 async function prepareSubmission(doc,codec,zero=false){
- let confirmed=false
+ let confirmed=false,source=''
  if(doc.format==='xbgd-relay'){
   const relay=typeof module==='undefined'?Relay:require('./relay.js')
   relay.validate(doc,true)
@@ -19,11 +19,13 @@ async function prepareSubmission(doc,codec,zero=false){
  confirmed=zero&&!h.placements.length&&record.layout.plants.length>0
  if(!confirmed&&!h.placements.length)
   throw Error('当前模式暂无产出记录。请先核对落点。')
- codec.read(doc)
+ const [row]=codec.read(doc)
+ if(!row.sampling||!row.collection)throw Error('请选择是否事先决定上报及采集方式')
+ source='是否在看到结果前就决定无论结果如何都上报？'+row.sampling+'  \n采集方式：'+row.collection+'\n'
  }
  const json=JSON.stringify(doc).replaceAll(String.fromCharCode(96),'\\u0060')
  const fence=String.fromCharCode(96).repeat(3)
- const preview=['已确认本人有权公开这条实测记录。',confirmed?'已确认本期零产出。':'',fence+'json',json,fence,'','补充说明或已脱敏截图（可选）'].join('\n')
+ const preview=[source+'已确认本人有权公开这条实测记录。',confirmed?'已确认本期零产出。':'',fence+'json',json,fence,'','补充说明或已脱敏截图（可选）'].join('\n')
  const url=new URL('https://github.com/Ouyang-y/xbgd-field-log/issues/new')
  url.searchParams.set('template','web.yml')
  url.searchParams.set('title','[农田实测] '+observationLabel(doc))

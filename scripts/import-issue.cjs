@@ -11,6 +11,7 @@ function parse(issue){
  if(doc.format==='xbgd-relay')return require('../relay.js').validate(doc,true)
  const rows=codec.read(doc),r=rows[0]
  if(rows.length!==1||!r.account.trim()||!r.plot.trim()||!r.end)throw Error('缺少来源或日期')
+ if(!r.sampling||!r.collection)throw Error('缺少采样时机或采集方式')
  const h=doc.records[0].harvest
  const zero=/^已确认本期零产出。$/m.test(body)&&doc.records[0].layout.plants.length>0
  if(!zero&&!h.placements.length)throw Error("请确认零产出")

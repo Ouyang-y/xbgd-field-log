@@ -10,7 +10,7 @@
 
 [示例](../examples/xbgd-field-log-v3.json) · [结构定义](../schema/xbgd-field-log-v3.schema.json)
 
-根对象 format 为 xbgd-field-log，version 为 3。records 保存一个或多个地块。备份包含所有详细记录，网页投稿只带当前地块。每条用 id 标识，另含 account、plot、settlement_date、note、sampling 和 collection。采样时机允许 null、preselected、postselected、unknown，来源为 own、visit、authorized 或 other。
+根对象 format 为 xbgd-field-log，version 为 3。records 保存一个或多个地块。备份包含所有详细记录，网页投稿只带当前地块。每条用 id 标识，另含 account、plot、settlement_date、note、sampling 和 collection。详细绘图导出与投稿必填 `sampling`（preselected 事先选定、postselected 看到结果后决定、unknown 不确定）和 `collection`（own 本人直接记录、visit 访问其他星球、authorized 授权转交、other 其他或不确定）。网页生成的 Issue 在数据块上方展示两项中文答案，归档以 JSON 为准。
 
 layout 中 rows 和 cols 范围均为 1–60。按行从左上角 1 开始编号，位置等于 (行号 − 1) × 列数 + 列号。例如 5 列地块的第 2 行第 3 格编号为 8。
 

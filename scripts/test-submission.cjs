@@ -23,6 +23,17 @@ for(const row of records){
  assert.equal(url.searchParams.get('template'),'web.yml')
  assert.deepEqual(parse({body:'### 网页投稿内容\n\n'+url.searchParams.get('submission')+'\n\n### 脱敏截图与补充说明（选填）\n\n_No response_'}),doc)
  assert.deepEqual(parse(long),doc)
+ const [r]=codec.read(doc)
+ for(const body of [result.body,long.body]){
+  assert(body.includes('上报？'+r.sampling))
+  assert(body.includes('采集方式：'+r.collection))
+ }
+ for(const field of ['sampling','collection']){
+  const invalid=structuredClone(doc)
+  invalid.records[0][field]=null
+  await assert.rejects(prepare(invalid,codec))
+  assert.throws(()=>parse({body:result.preview.replace(/\n\{.*\}\n/,'\n'+JSON.stringify(invalid)+'\n')}))
+ }
  for(const input of [long.preview,long.body,long.body.split(String.fromCharCode(10)).find(s=>s.startsWith('H4sI')),JSON.stringify(doc)]){
   assert.deepEqual(await prepare.parseIssueText(input),doc)
  }

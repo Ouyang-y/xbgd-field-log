@@ -124,9 +124,9 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <label>UID（选填）<input id="uid" type="text" autocomplete="off"></label>
 <label>星球码（选填）<input id="planet_code" type="text" autocomplete="off"></label>
 <small>填写后会随 JSON 导出，投稿后公开。</small>
-<label><b>是否在看到结果前就决定记录，无论结果如何都上报？</b>（选填）
-<select id="sampling"><option value="">未填写</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
-<label>采集方式<select id="collection"><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
+<label><b>是否在看到结果前就决定记录，无论结果如何都上报？</b>（必填）
+<select id="sampling" required><option value="">请选择</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
+<label>采集方式（必填）<select id="collection" required><option value="">请选择</option><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
 </section><section><h2>格子详情</h2><div id="info">指向格子查看种植与收获</div></section><section><h2>产出记录</h2>
 <div id="detail"><p>红色 ! 表示未熟普通植株尚未标注，可留空。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
 <label>单次收获数量（− / +）<input type=number id="qty" min=1 value=1></label>
@@ -256,12 +256,12 @@ function rectSelect(y,x){
  render()
 }
 
-function fresh(){return {id:crypto.randomUUID(),account:'',plot:'田 01',end:today(),sampling:'',collection:'其他或不确定',note:'',uid:'',planet_code:'',rows:10,cols:14,land:{},result:{}}}
+function fresh(){return {id:crypto.randomUUID(),account:'',plot:'田 01',end:today(),sampling:'',collection:'',note:'',uid:'',planet_code:'',rows:10,cols:14,land:{},result:{}}}
 let db=[fresh()],idx=0,layer=0,tool=3,res=0,size=48,past=[],future=[],cover={},drag=null
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
 function initMeta(a){
  a.sampling??=''
- a.collection??='其他或不确定'
+ a.collection??=''
 }
 db.forEach(initMeta)
 let d= db[idx]
@@ -503,11 +503,21 @@ for(let k of meta)$(k).onchange=()=>{historyPush();d[k]=$(k).value;render()}
 for(let [id,a,b] of [['undo',past,future],['redo',future,past]])bind(id,()=>{if(a.length){resetTools();b.push(d);d=db[idx]=a.pop();sync()}})
 $('list').onchange=()=>select(+$('list').value)
 bind('new',()=>{$('grade').value='普通';$('matureQty').value=1;select(db.push(fresh())-1)})
-bind('copy',()=>select(db.push({...clone(d),id:crypto.randomUUID(),result:{},end:today(),sampling:'',collection:'其他或不确定',note:''})-1))
+bind('copy',()=>select(db.push({...clone(d),id:crypto.randomUUID(),result:{},end:today(),sampling:'',collection:'',note:''})-1))
 bind('remove',()=>{if(confirm('删除本条记录？此操作无法撤销')){db.splice(idx,1);if(!db.length)db.push(fresh());select(0)}})
 const formatV3=compactFormat(fieldFormat(library,palette,plants,cells))
+function checkSource(i){
+ const row=db[i]
+ const field=!row.sampling?'sampling':!row.collection?'collection':null
+ if(!field)return true
+ if(i!==idx)select(i)
+ alert('第 '+(i+1)+' 条记录（'+row.plot+'）请先选择'+(field==='sampling'?'是否事先决定上报':'采集方式'))
+ $(field).focus()
+ return false
+}
 let submission
 bind('submitRecord',async()=>{
+ if(!checkSource(idx))return
  try{
   $('review').querySelector('h2').textContent='提交到 GitHub · 仅当前地块'
   const empty=!Object.keys(d.result).length
@@ -549,6 +559,7 @@ bind('export',()=>{
   $('account').focus()
   return
  }
+ for(let i=0;i<db.length;i++)if(!checkSource(i))return
  const account=d.account.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
  if(!d.end)return alert('请填写当前记录的结算日期')
  try{

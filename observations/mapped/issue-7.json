@@ -7,8 +7,8 @@
       "account": "小圆",
       "plot": "田 01",
       "settlement_date": "2026-12-29",
-      "sampling": null,
-      "collection": "other",
+      "sampling": "preselected",
+      "collection": "own",
       "note": "",
       "uid": "102654046",
       "layout": {
