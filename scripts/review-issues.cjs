@@ -36,7 +36,7 @@ async function collect({issues,skip,prior,root,download,latest,report}){
    prior.push(doc)
    report(n,'通过，'+doc.records.length+' 条记录，'+images.length+' 张图片')
   }catch(e){
-   report(n,stage+(stage==='图片归档失败'&&e.name==='Error'&&/^第 \d+ 张图片：/.test(e.message)?' '+e.message:''))
+   report(n,stage+'，'+reason(e),stage==='读取最新正文失败'?'error':'warning')
   }
  }
  return accepted
@@ -49,6 +49,21 @@ function send(method,route,data){
 }
 const latest=n=>get('issues/'+n)
 const summary=line=>fs.appendFileSync(env.GITHUB_STEP_SUMMARY,line+'\n')
+function reason(e){
+ const http=String(e.stderr||e.message).match(/HTTP (\d{3})/)
+ if(http)return 'GitHub HTTP '+http[1]
+ if(e.status!=null)return '命令退出码 '+e.status
+ return String(e.message||'未知错误').slice(0,140).replace(/[\r\n|<>@\[\]\x60%]/g,' ')
+}
+const closeStage='已合并，关闭对应 Issue'
+function failure(stage,e){
+ const why=reason(e)
+ const denied=/^GitHub HTTP (401|403)$/.test(why)
+ const fatal=stage!==closeStage||denied
+ const tip=denied?'检查令牌权限和 API 限额':!fatal?'核对原投稿，下次运行会尝试补关':
+  stage==='Squash 合并'?'核对 PR 状态、分支保护和 Squash 设置':'检查投稿、机器人分支及日志后重新运行'
+ return {fatal,msg:stage+'失败，'+why+'。'+tip}
+}
 function assertCurrent(item){
  const current=latest(item.n)
  if(!eligible(current)||current.body!==item.body)throw Error('投稿已变化')
@@ -103,6 +118,17 @@ function recover(item,root){
  return true
 }
 async function main(){
+ let warnings=0,errors=0
+ function notify(level,n,msg){
+  if(level==='error'){errors++;process.exitCode=1}
+  else warnings++
+  console.log('::'+level+'::Issue #'+n+' '+msg)
+ }
+ function reportFailure(n,stage,e){
+  const {fatal,msg}=failure(stage,e)
+  summary('\n- Issue #'+n+'：'+msg)
+  notify(fatal?'error':'warning',n,msg)
+ }
  const root='observations',repo=env.GITHUB_REPOSITORY
  const temp=fs.mkdtempSync(path.join(env.RUNNER_TEMP,'review-'))
  const issues=list('issues?state=open&per_page=100&sort=created&direction=asc')
@@ -115,12 +141,15 @@ async function main(){
   try{
    if(recover(item,root))summary('已核对已合并投稿并补关 #'+item.number)
    else summary('已入库 #'+item.number+'，请人工核对关闭状态')
-  }catch{summary('补关失败 #'+item.number+'，请人工核对')}
+  }catch(e){reportFailure(item.number,closeStage,e)}
  }
  summary('## 实测审核\n\n| Issue | 校验结果 |\n|---|---|')
  const accepted=await collect({issues,skip,prior:parse.previous(root),root,
   download:i=>archive(i,temp,fetch,{repo,token:env.GH_TOKEN}),
-  latest,report:(n,msg)=>summary('| [#'+n+']('+env.GITHUB_SERVER_URL+'/'+repo+'/issues/'+n+') | '+msg+' |')
+  latest,report:(n,msg,level)=>{
+   if(level)notify(level,n,msg)
+   summary('| [#'+n+']('+env.GITHUB_SERVER_URL+'/'+repo+'/issues/'+n+') | '+msg+' |')
+  }
  })
  summary('\n通过 '+accepted.length+' 份投稿。')
  git('config','user.name','github-actions[bot]')
@@ -132,7 +161,7 @@ async function main(){
   const prefix='bot/observation-'+n+'-run-'
   const related=pulls.filter(p=>p.head.repo?.full_name===repo&&(p.head.ref===prefix.slice(0,-5)||p.head.ref.startsWith(prefix)))
   if(related.some(p=>!p.head.ref.startsWith(prefix))||related.length>1){
-   summary('旧 PR 仍开放，请先处理 Issue #'+n);continue
+   notify('warning',n,'旧 PR 仍开放');summary('旧 PR 仍开放，请先处理 Issue #'+n);continue
   }
   const branch=related[0]?.head.ref||prefix+env.GITHUB_RUN_ID+'-'+env.GITHUB_RUN_ATTEMPT,ref='refs/heads/'+branch
   let stage='生成汇总'
@@ -165,15 +194,13 @@ async function main(){
    expected=merge.sha
    merged++
    summary('\n- Issue #'+n+' · [PR #'+pr.number+']('+pr.html_url+') 已合并 · '+totals)
-   stage='已合并，关闭对应 Issue'
+   stage=closeStage
    closeSource(item)
   }catch(e){
-   summary('\n- Issue #'+n+'：'+stage+'失败，请查看日志。')
-   console.error('Issue #'+n+' '+stage+'失败',e.status||e.message.slice(0,100))
-   process.exitCode=1
+   reportFailure(n,stage,e)
   }
  }
- summary('\n共合并 '+merged+' 份。')
+ summary('\n共合并 '+merged+' 份，警告 '+warnings+' 项，错误 '+errors+' 项。')
 }
-module.exports={collect,excluded,makeCommit,commentOnPR,closeSource}
+module.exports={failure,collect,excluded,makeCommit,commentOnPR,closeSource}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
