@@ -1,0 +1,89 @@
+{
+  "format": "xbgd-field-log",
+  "version": 3,
+  "records": [
+    {
+      "id": "c17dc0cb-7e9e-44ef-a5c9-9b1905f4a1c0",
+      "account": "无常星阵",
+      "plot": "田 01",
+      "settlement_date": "2026-12-29",
+      "sampling": null,
+      "collection": "own",
+      "note": "",
+      "layout": {
+        "rows": 10,
+        "cols": 14,
+        "blocked": [],
+        "flowers": [],
+        "plants": [
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "unusual",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              2,
+              20,
+              47,
+              59
+            ]
+          },
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "abundant",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              5,
+              16,
+              58,
+              62
+            ]
+          },
+          {
+            "crop": "wheat",
+            "custom_name": null,
+            "grade": "normal",
+            "friend_watered": false,
+            "maturity_days": 1,
+            "fertilizer": "quality",
+            "at": [
+              17,
+              19,
+              44,
+              61
+            ]
+          }
+        ]
+      },
+      "harvest": {
+        "placements": [
+          {
+            "kind": "normal",
+            "quantity": 1,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              17,
+              19,
+              61
+            ]
+          },
+          {
+            "kind": "abundant",
+            "quantity": 1,
+            "king_crop": null,
+            "color": null,
+            "at": [
+              44
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
