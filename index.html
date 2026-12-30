@@ -108,7 +108,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <div class="row"><button id="back">取消</button><button id="copyBody">复制正文</button><button id="proceed" class="primary" disabled>在 GitHub 确认提交 ↗</button></div>
 </dialog>
 
-<main><aside><section><h2>地面与植株</h2><div class="tools" id="plants"></div><fieldset hidden id="flowerBox"><legend>花朵颜色</legend><div class="row" id="flowerChoices"></div></fieldset><label>自定义名称<input id="custom" maxlength="16" placeholder="输入后选择自定义"></label><hr><h2>单株条件</h2><div>种植时品相<select hidden id="grade"><option>普通</option><option>奇异</option><option>丰硕</option></select><div id="grades" class="row"></div></div><label>好友浇水<select id="water"><option>否</option><option>是</option><option>未知</option></select></label><label>几日熟<input id="days" type="number" min="1" placeholder="未知"></label><fieldset id="fertBox"><legend>施肥 / 成熟状态</legend><input type="hidden" id="fert" value="未知"><div class="tools" id="fertChoices"></div><label id="matureLabel" hidden>已熟数量（每株）<input id="matureQty" type="number" min="1" step="1" value="1"></label>
+<main><aside><section><h2>地面与植株</h2><div class="tools" id="plants"></div><fieldset hidden id="flowerBox"><legend>花朵颜色</legend><div class="row" id="flowerChoices"></div></fieldset><label>自定义名称<input id="custom" maxlength="16" placeholder="输入后选择自定义"></label><hr><h2>单株条件</h2><div>种植时品相<select hidden id="grade"><option>普通</option><option>奇异</option><option>丰硕</option></select><div id="grades" class="row"></div></div><label>好友浇水<select id="water"><option>否</option><option>是</option><option>未知</option></select></label><label>几日熟<input id="days" type="number" min="1" placeholder="未知"></label><label id="dueLabel" hidden>预计成熟时间<select id="due"><option value="today">今日熟</option><option value="tomorrow">明日熟</option></select></label><fieldset id="fertBox"><legend>施肥 / 成熟状态</legend><input type="hidden" id="fert" value="未知"><div class="tools" id="fertChoices"></div><label id="matureLabel" hidden>已熟数量（每株）<input id="matureQty" type="number" min="1" step="1" value="1"></label>
 <div id="fertHint" role="status"></div><button id="fillFert" hidden>只补填未知植株</button></fieldset><button id="apply">仅刷条件</button><p>落笔时写入条件，💧 表示好友已浇水。</p></section></aside>
 <div><section><div class="row"><button id="layout">种植布局</button><button id="out">产出落点</button><span class="grow"></span><span class="row" style="margin-right:18px"><button id="openLand">全设可种地</button><button id="closedLand">全设不可种地</button></span><button id="undo">撤销</button><button id="redo">重做</button><button id="clear">清空本层</button></div><div class="row" style="margin:10px 0"><button id="pen">画笔 B</button><button id="rub">擦除 E</button><button id="pick">框选 S</button><button id="dup">复制</button><button id="paste">粘贴</button><button id="drop">清除选中</button><button id="cancel">取消</button></div>
 <label><input type="checkbox" id="hint" style="width:auto" checked> 标出 2×2 内同时含奇异和丰硕的区域 <span id="pairs"></span></label>
@@ -128,7 +128,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <select id="sampling" required><option value="">请选择</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
 <label>采集方式（必填）<select id="collection" required><option value="">请选择</option><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
 </section><section><h2>格子详情</h2><div id="info">指向格子查看种植与收获</div></section><section><h2>产出记录</h2>
-<div id="detail"><p>红色 ! 表示未熟普通植株尚未标注，可留空。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
+<div id="detail"><p>红色 ! 提醒未标注产出，可留空。2 日熟仅明日熟时提醒。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
 <label>单次收获数量（− / +）<input type=number id="qty" min=1 value=1></label>
 <label>果王所属作物<select id="owner"></select></label>
 <div id="vlabel">炫彩色名 · <b id="autoName"></b><div id="swatches"></div></div><p>果王以左上角定位，可跨任意地面。自动识别优先使用点击格的作物。左侧点作物可指定品种，换品种后默认选中第一色。</p></div>
@@ -296,6 +296,9 @@ let normalMature=false
 const mature=c=>c.grade==='奇异'||c.grade==='丰硕'||c.mature===true
 const brushMature=()=>$('grade').value!=='普通'||normalMature
 const missingFert=c=>crop(c)&&!mature(c)&&(!c.fert||c.fert==='未知')
+const dueText=value=>value==='tomorrow'?'明日熟':value==='today'?'今日熟':'成熟时间未记录'
+$('days').oninput=()=>render()
+$('due').onchange=()=>render()
 function fertStatus(){
  const fixed=$('grade').value!=='普通'
  const ready=brushMature()
@@ -305,6 +308,7 @@ function fertStatus(){
   el.setAttribute('aria-pressed',String(selected))
   el.disabled=fixed&&el.value!=='已熟'
  }
+ $('dueLabel').hidden=ready||Number($('days').value)!==2
  $('matureLabel').hidden=!ready
  $('fertHint').hidden=ready
  let n=Object.values(d.land).filter(missingFert).length
@@ -345,7 +349,7 @@ for(let [id,on] of [['layout',!layer],['out',layer],['apply',!layer&&tool===-1]]
 for(let id of ['plants','results'])Array.from($(id).children).forEach((e,i)=>e.classList.toggle('on',id==='plants'?!layer&&tool===i:layer&&res===order[i]))
 $('qty').disabled=!variable(res);if(!variable(res))$('qty').value=1
 $('vlabel').hidden=res!==7;$('owner').parentElement.hidden=!king(res)
-$('brush').textContent=layer?'标记 · '+types[res]:'绘制 · '+(plants[tool]||'单株条件')+((tool>=3||tool===-1)?' · '+$('grade').value+' · '+(brushMature()?'已熟':'未熟'):'')
+$('brush').textContent=layer?'标记 · '+types[res]:'绘制 · '+(plants[tool]||'单株条件')+((tool>=3||tool===-1)?' · '+$('grade').value+' · '+(brushMature()?'已熟':Number($('days').value)===2?dueText($('due').value):'未熟'):'')
 
 
 updateHistory();$('scale').textContent=Math.round(size/48*100)+'%'
@@ -357,7 +361,7 @@ const badge={0:'普',1:'丰',2:'异',6:'瘦'}[r?.kind]
 if(badge)bg=['#e5f5e9','#fff1d5','#f1eafd',null,null,null,'#f1eeea'][r.kind]
 else if(r?.kind===4)bg='#ffe5a3'
 let subject=king(r?.kind)?infer(k,r):c?.name,img=picture(subject),txt=badge?(variable(r.kind)?'×'+r.qty:''):r?(r.kind===7?escapeText(r.variant.slice(0,6))+' · '+escapeText(subject||'未知'):types[r.kind]+(variable(r.kind)?' ×'+r.qty:'')):c?.type===7?escapeText(c.name.slice(0,3)):''
-html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(layer&&!a&&crop(c)&&c.grade==='普通'&&!mature(c)?'<span class="missing" title="未标注产出，可留空">!</span>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
+html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(layer&&!a&&crop(c)&&c.grade==='普通'&&!mature(c)&&(+c.days!==2||c.due==='tomorrow')?'<span class="missing" title="未标注产出，可留空">!</span>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
 }
 g.innerHTML=html;highlight();summary();save()}
 function escapeText(s){let a=document.createElement('span');a.textContent=s;return a.innerHTML}
@@ -437,18 +441,19 @@ if(props.mature){
  if(!Number.isSafeInteger(props.matureQty)||props.matureQty<1)return warn('已熟数量应为正整数')
 }else props.fert=$('fert').value.trim()
 if(props.days&&(!Number.isInteger(+props.days)||+props.days<1))return warn('成熟天数应为正整数')
-if(tool===-1){if(crop(c)){Object.assign(c,props);if(props.mature)delete c.fert;else delete c.matureQty}return}
+if(!props.mature&&+props.days===2)props.due=$('due').value
+if(tool===-1){if(crop(c)){Object.assign(c,props);if(!props.due)delete c.due;if(props.mature)delete c.fert;else delete c.matureQty}return}
 let name=tool===7?$('custom').value.trim():plants[tool]
 if(!name)return warn('请填写自定义作物名')
 d.land[k]={type:tool,name,...(tool>=3?props:tool===2?{flower}:{})}
 }}
 function info(e){let [y,x]=point(e),k=y+','+x,c=d.land[k],r=d.result[cover[k]]
-$('info').textContent='第 '+y+' 行 · 第 '+x+' 列　'+(c?.name||'可种地')+(c?.type===2?' · '+(c.flower||'未知'):'')+(crop(c)?'\n品相 / 好友浇水 '+(c.grade||'普通')+' · '+c.water+' · '+(c.days?c.days+' 日熟':'日数未知')+(mature(c)?' · 已熟 × '+(c.matureQty??1):' · 未熟\n肥料 '+(c.fert||'未知')):'')+'\n'+(r?(king(r.kind)?infer(cover[k],r)+' ':'')+types[r.kind]+' × '+r.qty+' '+r.variant+'　落点 '+cover[k]:'未标注')}
+$('info').textContent='第 '+y+' 行 · 第 '+x+' 列　'+(c?.name||'可种地')+(c?.type===2?' · '+(c.flower||'未知'):'')+(crop(c)?'\n品相 / 好友浇水 '+(c.grade||'普通')+' · '+c.water+' · '+(c.days?c.days+' 日熟':'日数未知')+(mature(c)?' · 已熟 × '+(c.matureQty??1):' · 未熟'+(+c.days===2?' · '+dueText(c.due):'')+'\n肥料 '+(c.fert||'未知')):'')+'\n'+(r?(king(r.kind)?infer(cover[k],r)+' ':'')+types[r.kind]+' × '+r.qty+' '+r.variant+'　落点 '+cover[k]:'未标注')}
 let g=$('grid'),view=$('view')
 g.ondragstart=()=>false;g.oncontextmenu=e=>e.preventDefault()
 g.onpointerdown=e=>{if(drag)return;document.activeElement.blur();e.preventDefault();let [y,x]=point(e),c=d.land[y+','+x]
 if(e.altKey&&c?.type===2){resetTools();tool=2;layer=0;flower=c.flower||'未知';$('flowerChoices').querySelectorAll('input')[Object.keys(flowerTones).indexOf(flower)].checked=true;render();return}
-if(e.altKey&&crop(c)){resetTools();$('grade').value=c.grade||'普通';tool=c.type;layer=0;if(c.grade==='普通')normalMature=mature(c);for(let k of ['water','days'])$(k).value=c[k];if(!mature(c))setFert(c.fert);else $('matureQty').value=c.matureQty??1;$('custom').value=c.name;render();return}
+if(e.altKey&&crop(c)){resetTools();$('grade').value=c.grade||'普通';tool=c.type;layer=0;if(c.grade==='普通')normalMature=mature(c);for(let k of ['water','days'])$(k).value=c[k];$('due').value=c.due??'today';if(!mature(c))setFert(c.fert);else $('matureQty').value=c.matureQty??1;$('custom').value=c.name;render();return}
 g.setPointerCapture(e.pointerId);$('msg').textContent=''
 if(e.button===0){
  if(action==='paste'){if(clipboard.layer===layer)stamp(y,x);return}

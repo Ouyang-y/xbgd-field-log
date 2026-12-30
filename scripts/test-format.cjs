@@ -12,6 +12,20 @@ const record={
 }
 record.land['4,5'].flower='紫'
 record.land['2,1']={...record.land['1,1'],grade:'普通',mature:true,matureQty:3}
+const timed=structuredClone(record)
+for(const [key,due] of [['2,2','today'],['2,3','tomorrow']]){
+ timed.land[key]={...record.land['1,1'],grade:'普通',due}
+}
+const pair=codec.write([timed])
+const restored=codec.read(pair)[0].land
+assert.equal(restored['2,2'].due,'today')
+assert.equal(restored['2,3'].due,'tomorrow')
+assert.deepEqual(codec.write(codec.read(pair)),pair)
+for(const plant of pair.records[0].layout.plants.filter(p=>p.maturity_day)){
+ plant.maturity_days=1
+ assert.throws(()=>codec.read(pair))
+ plant.maturity_days=2
+}
 const doc=codec.write([record])
 assert.deepEqual(codec.write(codec.read(doc)),doc)
 assert.equal(codec.read(doc)[0].land['4,5'].flower,'紫')

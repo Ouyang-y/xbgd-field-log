@@ -20,6 +20,7 @@ layout 中 rows 和 cols 范围均为 1–60。按行从左上角 1 开始编号
 | layout.flowers | 按 color 分组，取未知、绿、红、紫、蓝、黄。at 是位置数组 |
 | layout.plants | 同属性植株共用一条，at 为全部位置。crop 使用图鉴 ID，自定义时为 custom 并填写 custom_name |
 | grade | normal、abundant、unusual |
+| maturity_day | 未熟的 2 日熟植株填写 today（今日熟）或 tomorrow（明日熟）。缺省表示未记录，不显示红色叹号 |
 | friend_watered / maturity_days | 布尔值和正整数，未知填 null |
 | mature | 当前是否已熟。普通默认 false，奇异和丰硕固定 true。字段缺省时按品相推定 |
 | mature_quantity | 已熟植株每株的数量，正整数，缺省为 1。未熟时省略，不计入本期收获 |

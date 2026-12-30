@@ -190,6 +190,12 @@
                         "growth"
                       ]
                     },
+                    "maturity_day": {
+                      "enum": [
+                        "today",
+                        "tomorrow"
+                      ]
+                    },
                     "mature": {
                       "enum": [
                         true,
@@ -222,6 +228,19 @@
                     "at"
                   ],
                   "dependentSchemas": {
+                    "maturity_day": {
+                      "required": [
+                        "mature"
+                      ],
+                      "properties": {
+                        "mature": {
+                          "const": false
+                        },
+                        "maturity_days": {
+                          "const": 2
+                        }
+                      }
+                    },
                     "mature_quantity": {
                       "required": [
                         "mature"

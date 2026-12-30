@@ -27,6 +27,7 @@ function fieldFormat(library,palette,plants,cells){
  })
  const plant=plot.properties.layout.properties.plants.items
  plant.required=plant.required.filter(k=>k!=='fertilizer')
+ plant.properties.maturity_day=choice("today","tomorrow")
  plant.properties.mature=choice(true,false)
  plant.properties.mature_quantity=num(1,max)
  Object.assign(plot.properties,{uid:str,planet_code:str})
@@ -63,7 +64,7 @@ function fieldFormat(library,palette,plants,cells){
      if(c.type===1||c.type===2)layout[c.type===1?'blocked':'flowers'].push({row,col})
      else {const mature=c.grade!=='普通'||c.mature===true
      layout.plants.push({row,col,crop:c.type===7?'custom':library[c.name],custom_name:c.type===7?c.name:null,
-       grade:grades[c.grade],friend_watered:water[c.water],maturity_days:c.days?Number(c.days):null,mature,...(mature&&{mature_quantity:c.matureQty??1}),...(!mature&&{fertilizer:fertilizers[c.fert]})})}
+       grade:grades[c.grade],friend_watered:water[c.water],maturity_days:c.days?Number(c.days):null,...(!mature&&+c.days===2&&c.due&&{maturity_day:c.due}),mature,...(mature&&{mature_quantity:c.matureQty??1}),...(!mature&&{fertilizer:fertilizers[c.fert]})})}
    }
    const placements=entries(d.result).map(({row,col,item:r})=>({
      row,col,kind:kinds[r.kind],quantity:r.qty,king_crop:r.owner?library[r.owner]:null,color:r.variant||null
@@ -87,6 +88,7 @@ function fieldFormat(library,palette,plants,cells){
    for(const p of l.flowers)put(p,{type:2,name:plants[2]})
    for(const p of l.plants){
     const mature=p.mature??(p.grade!=='normal')
+    test(p.maturity_day===undefined||(!mature&&p.maturity_days===2&&p.mature===false),'只有未熟的 2 日熟植株可填写预计成熟时间')
     test(p.grade==='normal'||mature,'奇异和丰硕必须已熟')
     test(p.mature===undefined?Object.hasOwn(p,'fertilizer'):mature!==Object.hasOwn(p,'fertilizer'),'施肥字段与成熟状态不匹配')
     test(p.mature_quantity===undefined||p.mature===true,'未熟植株不能填写已熟数量')
@@ -94,7 +96,7 @@ function fieldFormat(library,palette,plants,cells){
     test(own?!!p.custom_name?.trim():p.custom_name===null,'检查自定义名称')
     const name=own?p.custom_name:names[p.crop]
     put(p,{type:own?7:plants.indexOf(name),name,grade:lookup(grades,p.grade),
-     water:lookup(water,p.friend_watered),days:String(p.maturity_days??''),mature,...(mature&&{matureQty:p.mature_quantity??1}),...(!mature&&{fert:lookup(fertilizers,p.fertilizer)})})
+     water:lookup(water,p.friend_watered),days:String(p.maturity_days??''),...(p.maturity_day&&{due:p.maturity_day}),mature,...(mature&&{matureQty:p.mature_quantity??1}),...(!mature&&{fert:lookup(fertilizers,p.fertilizer)})})
    }
    for(const p of h.placements){
     const k=p.row+','+p.col,kind=+lookup(kinds,p.kind),king=kind===4||kind===7

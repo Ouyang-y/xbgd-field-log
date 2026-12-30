@@ -13,8 +13,8 @@ function compactFormat(base){
  flowers:defs({properties:{color:{enum:['未知','绿','红','紫','蓝','黄']}}}),plants:defs(layout.plants.items)}},
  harvest:{...props.harvest,properties:{...harvest,placements:defs(harvest.placements.items)}}}
  const plant=fields.layout.properties.plants.items
- plant.required=plant.required.filter(k=>!['mature','fertilizer','mature_quantity'].includes(k))
- plant.dependentSchemas={mature_quantity:{required:['mature'],properties:{mature:{const:true}}}}
+ plant.required=plant.required.filter(k=>!['mature','fertilizer','mature_quantity','maturity_day'].includes(k))
+ plant.dependentSchemas={maturity_day:{required:['mature'],properties:{mature:{const:false},maturity_days:{const:2}}},mature_quantity:{required:['mature'],properties:{mature:{const:true}}}}
  plant.oneOf=[
   {required:['fertilizer'],not:{required:['mature']}},
   {required:['mature','fertilizer'],properties:{mature:{const:false},grade:{const:'normal'}}},
