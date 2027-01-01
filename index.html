@@ -41,6 +41,7 @@ button.on{border-color:#87bf98}
 #review::backdrop{background:#132d2166}
 #payload{width:100%;height:27vh;border:1px solid #d4e7d7;background:#f5faf5;padding:10px;overflow-wrap:anywhere;border-radius:8px}
 #scopeText{font-weight:700}#review .row{margin-top:16px;justify-content:flex-end}
+.cell .missing.fertMissing{background:#ffb833;color:#482700}
 .cell .missing{position:absolute;left:2px;top:2px;color:white;background:#d63238;font:bold .52em/1.25 sans-serif;width:1.25em;border-radius:50%;box-shadow:0 0 0 1px #fff}
 #sum{margin-bottom:2px}#fertTotals{color:#326443;line-height:2}
 #fieldSummary,#help{width:100%;min-width:0}
@@ -128,7 +129,7 @@ body:not(.relayMode) #relay,.relayMode>header,.relayMode>main,.relayMode>section
 <select id="sampling" required><option value="">请选择</option><option>已事先选定</option><option>看到结果后才决定投稿</option><option>不确定</option></select></label>
 <label>采集方式（必填）<select id="collection" required><option value="">请选择</option><option>其他或不确定</option><option>自己的账号直接记录</option><option>访问其他星球记录</option><option>经授权转交他人实测</option></select></label>
 </section><section><h2>格子详情</h2><div id="info">指向格子查看种植与收获</div></section><section><h2>产出记录</h2>
-<div id="detail"><p>红色 ! 提醒未标注产出，可留空。2 日熟仅明日熟时提醒。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
+<div id="detail"><p>红色 ! 提醒未标注产出，可留空。2 日熟中，今日熟均提醒，明日熟仅施速生促根肥时提醒。Z 普通 · X 丰硕 · C 奇异</p><div id="results" class="tools"></div>
 <label>单次收获数量（− / +）<input type=number id="qty" min=1 value=1></label>
 <label>果王所属作物<select id="owner"></select></label>
 <div id="vlabel">炫彩色名 · <b id="autoName"></b><div id="swatches"></div></div><p>果王以左上角定位，可跨任意地面。自动识别优先使用点击格的作物。左侧点作物可指定品种，换品种后默认选中第一色。</p></div>
@@ -230,6 +231,11 @@ bind('dup',()=>{
  render();$('msg').textContent='已复制 · 点击粘贴或按 Ctrl+V'
 })
 bind('paste',()=>{if(!clipboard)return;if(clipboard.layer!==layer){$('msg').textContent='请切回复制时的图层';return}changeAction('paste')})
+function markResult(k,r){
+ d.result[k]=r
+ const c=d.land[k]
+ if(crop(c)&&!mature(c)&&+c.days===2&&c.due==='tomorrow')c.due='today'
+}
 function stamp(y,x){
  let map=layer?d.result:d.land,parts=clipboard.parts.map(([a,b,c])=>[(a+y)+','+(b+x),c])
  let conflict=new Set()
@@ -240,7 +246,7 @@ function stamp(y,x){
  }
  if(conflict.size&&!confirm('替换目标范围内的已有产出？'))return
  historyPush();for(let k of conflict)delete map[k]
- for(let [k,c] of parts)if(c)map[k]=clone(c);else delete map[k]
+ for(let [k,c] of parts)if(!c)delete map[k];else if(layer)markResult(k,clone(c));else map[k]=clone(c)
  render();$('msg').textContent='已粘贴，可重复点击或按 Esc 退出'
 }
 bind('drop',()=>{
@@ -313,7 +319,7 @@ function fertStatus(){
  $('fertHint').hidden=ready
  let n=Object.values(d.land).filter(missingFert).length
  let unknown=$('fert').value==='未知'
- $('fertHint').textContent=[unknown?'请选择肥料，未使用请选择“未施肥”。':'',n?'当前有 '+n+' 株施肥情况未知。':''].join('')
+ $('fertHint').textContent=[unknown?'请选择肥料，未使用请选择“未施肥”。':'',n?'当前有 '+n+' 株施肥情况未知，种植布局以橙色 ! 标出。':''].join('')
  $('fillFert').hidden=ready||unknown||!n
 }
 function setFert(value){
@@ -361,7 +367,7 @@ const badge={0:'普',1:'丰',2:'异',6:'瘦'}[r?.kind]
 if(badge)bg=['#e5f5e9','#fff1d5','#f1eafd',null,null,null,'#f1eeea'][r.kind]
 else if(r?.kind===4)bg='#ffe5a3'
 let subject=king(r?.kind)?infer(k,r):c?.name,img=picture(subject),txt=badge?(variable(r.kind)?'×'+r.qty:''):r?(r.kind===7?escapeText(r.variant.slice(0,6))+' · '+escapeText(subject||'未知'):types[r.kind]+(variable(r.kind)?' ×'+r.qty:'')):c?.type===7?escapeText(c.name.slice(0,3)):''
-html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(layer&&!a&&crop(c)&&c.grade==='普通'&&!mature(c)&&(+c.days!==2||c.due==='tomorrow')?'<span class="missing" title="未标注产出，可留空">!</span>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
+html+='<div class="cell '+(r?'mark ':'')+(r?.kind===7?'king rainbow':r?.kind===4?'king':'')+'" style="left:'+((x-1)*size+2)+'px;top:'+((y-1)*size+2)+'px;width:'+(s-4)+'px;height:'+(s-4)+'px;font-size:'+s*.47+'px;background:'+bg+'">'+(r?(king(r.kind)?(img||'🌱')+'<b>👑</b>':img||'🌿'):img||icons[c?.type||0]||'🌿')+(!r&&c?.grade&&c.grade!=='普通'?'<b style="top:auto;bottom:0;left:0;right:auto;border-radius:5px;padding:1px 3px;background:'+(c.grade==='奇异'?'#865ac4':'#ab6a19')+'">'+(c.grade==='奇异'?'异':'丰')+'</b>':'')+(badge?'<b class="badge" style="background:'+colors[r.kind]+'">'+badge+'</b>':'')+(txt?'<i class="'+(variable(r?.kind)?'mult':'')+'">'+(r?.kind===4?escapeText(subject||'未知')+' · ':'')+txt+'</i>':'')+(!layer&&missingFert(c)?'<span class="missing fertMissing" title="施肥情况未知">!</span>':'')+(layer&&!a&&crop(c)&&c.grade==='普通'&&!mature(c)&&(+c.days!==2||c.due==='today'||(c.due==='tomorrow'&&c.fert==='速生促根肥'))?'<span class="missing" title="未标注产出，可留空">!</span>':'')+(!r&&c?.water==='是'?'<b>💧</b>':'')+'</div>'
 }
 g.innerHTML=html;highlight();summary();save()}
 function escapeText(s){let a=document.createElement('span');a.textContent=s;return a.innerHTML}
@@ -370,7 +376,12 @@ let cs=Object.values(d.land).filter(crop),counts=new Map()
 for(let c of cs)counts.set(c.name,(counts.get(c.name)||0)+1)
 
 $('sum').textContent='种植 '+cs.length+' 株 · 奇异 '+cs.filter(c=>c.grade==='奇异').length+' · 丰硕 '+cs.filter(c=>c.grade==='丰硕').length+' · 花 '+Object.values(d.land).filter(c=>c.type===2).length+' 株 '+Object.keys(flowerTones).map(v=>v+Object.values(d.land).filter(c=>c.type===2&&(c.flower||'未知')===v).length).join(' ')+'　'+[...counts].map(([n,v])=>n+' × '+v).join('　')
-$('fertTotals').textContent='施肥　'+fertilizers.slice(2).map(name=>name+' × '+cs.filter(c=>!mature(c)&&c.fert===name).length).join('　·　')
+const totals=fertilizers.slice(2).flatMap(name=>{
+ const count=cs.filter(c=>!mature(c)&&c.fert===name).length
+ return count?[name+' × '+count]:[]
+})
+$('fertTotals').hidden=!totals.length
+$('fertTotals').textContent=totals.length?'施肥　'+totals.join('　·　'):''
 
 let rows=new Map(),scope=$('scope').selectedIndex,tags=new Map()
 function row(name){if(!rows.has(name))rows.set(name,Array(8).fill(0));return rows.get(name)}
@@ -431,7 +442,7 @@ if(ks.some(t=>cover[t]&&cover[t]!==k)||king(d.result[k]?.kind)&&!king(res))retur
 
 
 
-d.result[k]=r;for(let t of ks)cover[t]=k
+markResult(k,r);for(let t of ks)cover[t]=k
 }else{
 if(a&&(drag.erase||tool!==-1))return warn('请先擦除对应的产出记录')
 if(drag.erase||tool===0){delete d.land[k];return}
