@@ -5,6 +5,7 @@ function fieldFormat(library,palette,plants,cells){
  const collection={'其他或不确定':'other','自己的账号直接记录':'own','访问其他星球记录':'visit','经授权转交他人实测':'authorized'}
  const grades={'普通':'normal','丰硕':'abundant','奇异':'unusual'}
  const fertilizers={'未知':null,'未施肥':'none','精品提质肥':'quality','硕果累累肥':'yield','速生促根肥':'growth'}
+ const wentian={'是':true,'否':false,'不确定':null}
  const water={'未知':null,'是':true,'否':false}
  const kinds={0:'normal',1:'abundant',2:'unusual',4:'king',6:'small',7:'colorful_king'}
  const lookup=(table,value)=>Object.keys(table).find(k=>table[k]===value)
@@ -30,7 +31,7 @@ function fieldFormat(library,palette,plants,cells){
  plant.properties.maturity_day=choice("today","tomorrow")
  plant.properties.mature=choice(true,false)
  plant.properties.mature_quantity=num(1,max)
- Object.assign(plot.properties,{uid:str,planet_code:str})
+ Object.assign(plot.properties,{uid:str,planet_code:str,wentian_max:values(wentian)})
  const schema={$schema:'https://json-schema.org/draft/2020-12/schema',...obj({
    format:choice('xbgd-field-log'),version:choice(3),records:list(plot,1,10000)
  })}
@@ -70,7 +71,7 @@ function fieldFormat(library,palette,plants,cells){
      row,col,kind:kinds[r.kind],quantity:r.qty,king_crop:r.owner?library[r.owner]:null,color:r.variant||null
    }))
    return {id:d.id,account:d.account,plot:d.plot,settlement_date:d.end||null,
-    sampling:sampling[d.sampling],collection:collection[d.collection],note:d.note,
+    ...(d.wentian&&{wentian_max:wentian[d.wentian]}),sampling:sampling[d.sampling],collection:collection[d.collection],note:d.note,
     ...(d.uid?.trim()&&{uid:d.uid.trim()}),...(d.planet_code?.trim()&&{planet_code:d.planet_code.trim()}),layout,
     harvest:{placements}}
  }
@@ -109,7 +110,7 @@ function fieldFormat(library,palette,plants,cells){
     result[k]=r
    }
    return {id:record.id,account:record.account,plot:record.plot,end:record.settlement_date||'',
-    sampling:lookup(sampling,record.sampling),collection:lookup(collection,record.collection),note:record.note,uid:record.uid??'',planet_code:record.planet_code??'',
+    wentian:lookup(wentian,record.wentian_max)??'',sampling:lookup(sampling,record.sampling),collection:lookup(collection,record.collection),note:record.note,uid:record.uid??'',planet_code:record.planet_code??'',
     rows:l.rows,cols:l.cols,land,result}
  }
  function read(doc){

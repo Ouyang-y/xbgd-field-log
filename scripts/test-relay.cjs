@@ -52,6 +52,13 @@ for(const mutate of [
  const bad=structuredClone(doc);mutate(bad.records[4].batches[0]);assert.throws(()=>R.validate(bad,true))
 }
 async function test(){
+ const levels=read('1.甲 5组2+1 0果王（问田未满级）\n2.乙 7组2+1 1果王（问田满级）\n3.丙 3组2+1 0果王')
+ for(const p of levels.records)delete p.original
+ assert.deepEqual(levels.records.map(p=>p.wentian_max),[false,true,null])
+ assert.deepEqual(R.summarize(levels.records,false,true).rows.map(r=>[r.name,r.groups,r.kings]),[['未满级',5,0],['满级',7,1],['不确定',3,0]])
+ const posted=await prepare(levels)
+ assert(posted.body.includes('未满级 1 条'))
+ assert.deepEqual(parse(posted),levels)
  assert.deepEqual(parse(await prepare(doc)),doc)
  const large={...doc,records:Array.from({length:80},(_,i)=>({...a[0],line:i+1,account:'ext-'+(i+1)}))}
  const submission=await prepare(large)
@@ -60,3 +67,23 @@ async function test(){
  console.log('relay tests passed')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
+const sample=read('| 1.甲 24组2+1精品提质肥1日熟，0普通果王0炫彩<br>2.乙 5组2+1精品提质肥1日熟，0果王，7组2+1精品提质肥2日熟，1普通蓝莓<br>3.丙 1组2+1精品提质肥2日熟，1菠萝，13组2+1速生促根肥2日熟，1黄瓜，1组T型间熟速生促根肥2日熟，1卷心菜，10组2+1精品提质肥1日熟，0果王<br>5.丁 9组2+1精品提质肥1日熟，1小麦1萝卜1莲紫辣椒，6组T型间熟精品提质肥2日熟，0果王<br>22.丁 4组2+1精品提质肥2日熟，1蓝莓（二相分离一个奇异蓝莓）<br>37.空<br>41.戊 12组2+1精品提质肥1日熟，2+1，一炫彩一普通，8组2+2间熟精品提质肥2日熟，8组2+2，一普通<br>42.己 6组Z型间熟精品提质肥2日熟，0果王，1组Z型间熟速生促根肥2日熟，0果王，1组Z型间熟精品提质肥1日熟，0果王 |\n| --- |')
+const rows=sample.records
+assert.deepEqual(rows.map(p=>p.line),[1,2,3,5,22,41,42])
+assert(rows.every(p=>!R.isPending(p)))
+assert.deepEqual(rows[2].batches.map(b=>b.total),[1,1,1,0])
+assert.deepEqual(rows[3].batches[0].details.map(v=>[v.crop,v.kind]),[['小麦','普通'],['胡萝卜','普通'],['辣椒','炫彩']])
+assert.equal(rows[4].note,'二相分离一个奇异蓝莓')
+assert.deepEqual(rows[5].batches.map(b=>[b.groups[0].count,b.total]),[[12,2],[8,1]])
+assert.equal(R.summarize(rows).rows.find(r=>r.name==='Z型间熟').groups,8)
+const dream=read('28.甲 12组T型间熟精品提质肥2日熟，1梦幻果王草莓，7组2+1精品提质肥1日熟，1芝粉果王小麦').records[0]
+assert(!R.isPending(dream))
+assert.deepEqual(dream.batches[0].details,[{count:1,crop:'草莓',kind:'普通'}])
+for(const desc of ['梦幻草莓果王','幻梦果王草莓','幻梦果王','梦幻果王','幻梦莲紫草莓果王']){
+ const p=read('26.甲 9组T型间熟精品提质肥2日熟，1'+desc).records[0]
+ assert(!R.isPending(p))
+ const v=p.batches[0].details[0]
+ assert.equal(v.kind,desc.includes('莲紫')?'炫彩':'普通')
+ assert.equal(v.color,desc.includes('莲紫')?'莲紫':undefined)
+}
+assert.equal(dream.batches[1].details[0].color,'芝粉')

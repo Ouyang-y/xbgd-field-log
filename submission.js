@@ -9,6 +9,7 @@ async function prepareSubmission(doc,codec,zero=false){
  if(doc.format==='xbgd-relay'){
   const relay=typeof module==='undefined'?Relay:require('./relay.js')
   relay.validate(doc,true)
+  source=relay.levelSummary(doc.records)+'\n'
 
  }else{
  const record=doc.records[0]
@@ -21,7 +22,8 @@ async function prepareSubmission(doc,codec,zero=false){
   throw Error('当前模式暂无产出记录。请先核对落点。')
  const [row]=codec.read(doc)
  if(!row.sampling||!row.collection)throw Error('请选择是否事先决定上报及采集方式')
- source='是否在看到结果前就决定无论结果如何都上报？'+row.sampling+'  \n采集方式：'+row.collection+'\n'
+ if(!row.wentian)throw Error('请选择问田是否满级')
+ source='是否在看到结果前就决定无论结果如何都上报？'+row.sampling+'  \n采集方式：'+row.collection+'  \n问田是否满级：'+row.wentian+'\n'
  }
  const json=JSON.stringify(doc).replaceAll(String.fromCharCode(96),'\\u0060')
  const fence=String.fromCharCode(96).repeat(3)

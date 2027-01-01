@@ -413,6 +413,13 @@
           },
           "planet_code": {
             "type": "string"
+          },
+          "wentian_max": {
+            "enum": [
+              true,
+              false,
+              null
+            ]
           }
         },
         "required": [

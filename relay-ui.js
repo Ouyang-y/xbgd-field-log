@@ -67,7 +67,8 @@ for(const [id,items] of [['rCrops',crops]]){
  const l=node('datalist',$('relay'));l.id=id;for(const v of items)l.append(new Option(v,v))
 }
 function report(){
- const {rows,total,skipped,pending}=R.summarize(data.records,$('rVerified').checked)
+ const {rows,total,skipped,pending}=R.summarize(data.records,$('rVerified').checked,$('rGroup').selectedIndex===1)
+ $('rGroupName').textContent=$('rGroup').value
  const body=$('rRows')
  body.replaceChildren()
  for(const r of [...rows,total]){
@@ -78,7 +79,7 @@ function report(){
  }
  $('rCoverage').textContent='按整份记录汇总 · '+(pending?'含 '+pending+' 项待核对统计 · ':'')+'未计入 '+skipped+' 项未填或无效统计 · '+total.unknown+' 个果王类型未知'
 }
-$('rVerified').onchange=report
+$('rGroup').onchange=$('rVerified').onchange=report
 function update(){
  for(const box of document.querySelectorAll('#rCards .allocation')){
   const b=box.batch
@@ -112,6 +113,12 @@ function draw(){
   field(bar,'账号代号',p,'account');field(bar,'备注',p,'note')
   btn(bar,'删除',()=>mutate(()=>data.records.splice(data.records.indexOf(p),1)))
   const codes=node('div',card,null,'row')
+  const level=node('select',node('label',codes,'问田是否满级'))
+  const levels=[true,false,null]
+  if(p.wentian_max===undefined)levels.unshift(undefined)
+  for(const value of levels)level.add(new Option(R.levelName({wentian_max:value}),String(value)))
+  level.selectedIndex=levels.indexOf(p.wentian_max)
+  level.onchange=()=>mutate(()=>{p.wentian_max=levels[level.selectedIndex]})
   field(codes,'UID（选填）',p,'uid').autocomplete='off'
   field(codes,'星球码（选填）',p,'planet_code').autocomplete='off'
   if(p.original)node('div',card,p.original,'original')

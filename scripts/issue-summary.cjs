@@ -8,6 +8,7 @@ function result({n,doc,images}){
  const lines=['### '+type+' · '+label,'']
  let totals
  if(quick){
+  lines.push(R.levelSummary(doc.records),'')
   const {rows,total,skipped}=R.summarize(doc.records)
   if(skipped)throw Error('存在无效统计')
   const values=r=>{
@@ -22,6 +23,8 @@ function result({n,doc,images}){
   if(total.unknown)lines.push('其中 '+total.unknown+' 个果王类型未知，≥ 表示已知下限。')
  }else{
   const {layout:l,harvest:h}=doc.records[0]
+  const w=doc.records[0].wentian_max
+  lines.push('问田是否满级：'+(w===undefined?'未记录':w===null?'不确定':w?'是':'否'),'')
   const count=(items,key,value)=>items.reduce((a,v)=>a+(!key||v[key]===value?v.at.length*(v.quantity??1):0),0)
   const plants=count(l.plants)
   const growing=l.plants.filter(p=>p.grade==='normal'&&!p.mature)

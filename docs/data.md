@@ -10,7 +10,7 @@
 
 [示例](../examples/xbgd-field-log-v3.json) · [结构定义](../schema/xbgd-field-log-v3.schema.json)
 
-根对象 format 为 xbgd-field-log，version 为 3。records 保存一个或多个地块。备份包含所有详细记录，网页投稿只带当前地块。每条用 id 标识，另含 account、plot、settlement_date、note、sampling 和 collection。详细绘图导出与投稿必填 `sampling`（preselected 事先选定、postselected 看到结果后决定、unknown 不确定）和 `collection`（own 本人直接记录、visit 访问其他星球、authorized 授权转交、other 其他或不确定）。网页生成的 Issue 在数据块上方展示两项中文答案，归档以 JSON 为准。
+根对象 format 为 xbgd-field-log，version 为 3。records 保存一个或多个地块。备份包含所有详细记录，网页投稿只带当前地块。每条用 id 标识，另含 account、plot、settlement_date、note、sampling 和 collection。详细绘图导出与投稿必填 `sampling`（preselected 事先选定、postselected 看到结果后决定、unknown 不确定）和 `collection`（own 本人直接记录、visit 访问其他星球、authorized 授权转交、other 其他或不确定）。网页必填问田是否满级 `wentian_max`，true 表示满级，false 表示未满级，null 表示不确定，缺省表示未记录。网页生成的 Issue 在数据块上方展示三项中文答案，归档以 JSON 为准。
 
 layout 中 rows 和 cols 范围均为 1–60。按行从左上角 1 开始编号，位置等于 (行号 − 1) × 列数 + 列号。例如 5 列地块的第 2 行第 3 格编号为 8。
 
@@ -55,8 +55,12 @@ format 为 xbgd-relay，version 为 1。date 是结算日，source 取个人记�
 
 上述布局每组另含一丰硕和一奇异。按当前记录约定，每组上限为 1 个果王。其他和未知布局不推定上限。快速记录不采集花朵颜色。
 
-快速记录另支持 3n，直接按填报组数统计，不推算组成和上限。混合阵型无需确认，可直接投稿。图鉴作物的炫彩色名可留空，填写时须与作物匹配。
+快速记录支持独立阵型 `Z型间熟` 和 3n，直接按填报组数统计，不推算组成和上限。混合阵型无需确认，可直接投稿。图鉴作物的炫彩色名可留空，填写时须与作物匹配。
 
 ## 校验
 
 运行 `node scripts/validate.cjs 文件路径` 检查本地格式。网页投稿和 Action 还会拒绝未核对记录、缺失产出、未命名的其他布局和类型未确认的色名。截图、日期和昵称授权仍需人工检查。
+
+### 快速记录的问田等级
+
+每条记录可独立选择满级、未满级或不确定。接龙识别「问田满级」「问田未满级」等明确描述，未说明时默认不确定。实测汇总可按阵型或问田等级分组。Issue 和 PR 按等级列出记录条数。 每条 records 元素中的 `wentian_max` 使用 true、false 或 null，缺省表示未记录。

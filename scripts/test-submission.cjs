@@ -27,6 +27,7 @@ for(const row of records){
  for(const body of [result.body,long.body]){
   assert(body.includes('上报？'+r.sampling))
   assert(body.includes('采集方式：'+r.collection))
+  assert(body.includes('问田是否满级：'+r.wentian))
  }
  for(const field of ['sampling','collection']){
   const invalid=structuredClone(doc)

@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const codec=require('./validate.cjs')
 const record={
  id:'2e493879-477e-4225-9bff-4c2b2ccfb720',account:'ext-mint72',uid:'00001234',planet_code:'DEMO1234',plot:'田 01',
- end:'2026-12-21',note:'示例数据，非真实观测',sampling:'已事先选定',collection:'自己的账号直接记录',
+ end:'2026-12-21',note:'示例数据，非真实观测',wentian:'是',sampling:'已事先选定',collection:'自己的账号直接记录',
  rows:4,cols:5,land:{
   '1,1':{type:3,name:'番茄',grade:'奇异',water:'否',days:'2',fert:'精品提质肥'},
   '1,2':{type:3,name:'番茄',grade:'丰硕',water:'是',days:'2',fert:'未施肥'},
@@ -12,6 +12,11 @@ const record={
 }
 record.land['4,5'].flower='紫'
 record.land['2,1']={...record.land['1,1'],grade:'普通',mature:true,matureQty:3}
+for(const [wentian,value] of [['是',true],['否',false],['不确定',null],['',undefined]]){
+ const sample=codec.write([{...record,wentian}])
+ assert.equal(sample.records[0].wentian_max,value)
+ assert.equal(codec.read(sample)[0].wentian,wentian)
+}
 const timed=structuredClone(record)
 for(const [key,due] of [['2,2','today'],['2,3','tomorrow']]){
  timed.land[key]={...record.land['1,1'],grade:'普通',due}

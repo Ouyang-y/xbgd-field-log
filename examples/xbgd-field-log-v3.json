@@ -7,6 +7,7 @@
       "account": "ext-mint72",
       "plot": "田 01",
       "settlement_date": "2026-12-21",
+      "wentian_max": true,
       "sampling": "preselected",
       "collection": "own",
       "note": "示例数据，非真实观测",
